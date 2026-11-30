@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "pollinations": {
+        "type": "local",
+        "command": ["npx", "-y", "@pollinations/mcp"]
+      },
+      "picsart": {
+        "type": "remote",
+        "url": "https://mcp.picsart.io/v1",
+        "headers": {
+          "X-Picsart-API-Key": "{env:PICSART_API_KEY}"
+        }
+      }
+    }
+  }
+}

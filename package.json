@@ -1,0 +1,20 @@
+{
+  "name": "gamer-dragon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local game ownership ledger: Epic OAuth -> library -> JSON snapshot",
+  "scripts": {
+    "login": "node src/index.ts login",
+    "sync": "node src/index.ts sync",
+    "inspect": "node src/index.ts inspect",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

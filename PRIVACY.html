@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de privacidad — Gamer Dragon</title>
+<style>
+ body{max-width:760px;margin:40px auto;padding:0 20px;background:#0f1219;color:#e8ebf2;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+ h1{font-size:24px;margin-bottom:4px}
+ h2{font-size:17px;margin-top:28px;color:#a78bfa}
+ code{background:#1d2432;padding:2px 6px;border-radius:4px}
+ .muted{color:#9aa3b2}
+</style>
+</head>
+<body>
+<h1>Política de privacidad — Gamer Dragon</h1>
+<p class="muted">Última actualización: 26 de noviembre de 2026</p>
+
+<p>Gamer Dragon es una extensión de navegador gratuita que muestra avisos informativos, basados en los datos que sincronizás desde tus cuentas, sobre juegos que ya poseés o que están incluidos en Game Pass. No está afiliada a Valve, Epic Games, GOG, Microsoft ni Xbox, y no se presenta como producto oficial de ninguna de ellas.</p>
+
+<h2>Qué datos se guardan</h2>
+<p>Los tokens de acceso y la información de tus bibliotecas se guardan <strong>solo en tu navegador</strong>, mediante <code>chrome.storage.local</code>. No se envían a ningún servidor propio ni a terceros operados por el desarrollador.</p>
+<p>Podés borrar todo en cualquier momento desconectando cada tienda desde el popup, o quitando la extensión.</p>
+
+<h2>Con qué servicios se comunica</h2>
+<ul>
+<li><strong>Epic Games</strong>: OAuth del launcher e historial de pedidos, para obtener los nombres de tus juegos.</li>
+<li><strong>Steam</strong>: sesión de la tienda y búsqueda pública, para resolver títulos y AppIDs.</li>
+<li><strong>GOG</strong>: sesión de gog.com / embed.gog.com.</li>
+<li><strong>Microsoft / Xbox</strong>: device code de login.live.com, Xbox Live y collections.mp.microsoft.com.</li>
+<li><strong>Catálogo público de Game Pass</strong>: catalog.gamepass.com.</li>
+</ul>
+<p>Cuando visitás una ficha, la extensión envía <strong>el título de esa página</strong> al servicio de búsqueda de esa misma tienda para reconocer el juego. No se construye un historial de navegación ni se guarda esa consulta.</p>
+<p>Para Firefox declaramos explícitamente <code>authenticationInfo</code>, <code>websiteActivity</code> y <code>searchTerms</code>, necesarios para el funcionamiento. No hay categorías opcionales.</p>
+
+<h2>Donaciones</h2>
+<p>El botón de apoyo abre PayPal. La donación se procesa íntegramente allí; la extensión no ve ni almacena datos de pago. Es opcional y no desbloquea funciones.</p>
+
+<h2>Analítica y publicidad</h2>
+<p>No hay analítica, pixels de seguimiento, publicidad ni SDKs de monetización. No se venden ni comparten datos.</p>
+
+<h2>Permisos</h2>
+<p><code>storage</code> y <code>alarms</code>, más host permissions específicas de Epic, Steam, GOG, Microsoft y Xbox. No se pide acceso global a todos los sitios.</p>
+
+<h2>Contacto</h2>
+<p>Usar el correo de soporte indicado en el listing de la extensión.</p>
+</body>
+</html>

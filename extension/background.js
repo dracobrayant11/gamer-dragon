@@ -1,0 +1,383 @@
+if (typeof importScripts === 'function' && !globalThis.GameLedgerEpic) {
+  importScripts('lib/normalize.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
+}
+
+var Epic = globalThis.GameLedgerEpic;
+var Steam = globalThis.GameLedgerSteam;
+var Gog = globalThis.GameLedgerGog;
+var GamePass = globalThis.GameLedgerGamePass;
+var Xbox = globalThis.GameLedgerXbox;
+var Norm = globalThis.GameLedgerNormalize;
+
+// Evita llamadas de red repetidas cuando content.js vuelve a consultar la misma
+// ficha. Se invalida sola al sincronizar (lastSync cambia) o a los 60 s.
+var syncing = false;
+var lookupCache = Object.create(null);
+function cachedLookup(key) {
+  var entry = lookupCache[key];
+  if (!entry || Date.now() - entry.at > 60000) return null;
+  return entry.value;
+}
+function rememberLookup(key, value) {
+  if (Object.keys(lookupCache).length > 200) lookupCache = Object.create(null);
+  lookupCache[key] = { at: Date.now(), value: value };
+}
+
+function storageGet(keys) {
+  return new Promise(function (resolve) { chrome.storage.local.get(keys, resolve); });
+}
+function storageSet(values) {
+  return new Promise(function (resolve) { chrome.storage.local.set(values, resolve); });
+}
+function navigateDone(sender) {
+  try {
+    if (sender && sender.tab && sender.tab.id) {
+      chrome.tabs.update(sender.tab.id, { url: chrome.runtime.getURL('done.html') });
+    }
+  } catch (error) {}
+}
+function now() { return new Date().toISOString(); }
+function messageOf(error) { return String(error && error.message ? error.message : error); }
+
+async function getState() {
+  var s = await storageGet(null);
+  var settings = s.settings || { hasGamePass: false, market: 'US', gamepassPlatform: 'pc' };
+  var steamConnected = ((s.steamOwnedIds || []).length > 0) || ((s.steamLibrary || []).length > 0);
+  var gogConnected = !!s.gogSession || ((s.gogLibrary || []).length > 0);
+  return {
+    epic: { connected: !!s.epicSession, count: (s.epicLibrary || []).length, syncedAt: s.epicSyncedAt || null },
+    steam: { connected: steamConnected, count: (s.steamOwnedIds || s.steamLibrary || []).length, syncedAt: s.steamSyncedAt || null },
+    gog: { connected: gogConnected, count: (s.gogLibrary || []).length, syncedAt: s.gogSyncedAt || null },
+    xbox: {
+      connected: !!(s.xboxAuth && s.xboxAuth.kind === 'token'),
+      count: (s.xboxLibrary || []).length,
+      syncedAt: s.xboxSyncedAt || null
+    },
+    gamepass: {
+      enabled: !!settings.hasGamePass,
+      count: (s.gamepassTitles || []).length,
+      syncedAt: s.gamepassSyncedAt || null
+    },
+    settings: settings,
+    lastSync: s.lastSync || null
+  };
+}
+
+async function syncAll() {
+  // Dos syncs simultáneos pueden rotar el mismo refresh token y dejar la
+  // sesión inválida (Epic/GOG). Solo se permite uno a la vez.
+  if (syncing) return { ok: false, error: 'Ya hay una sincronización en curso' };
+  syncing = true;
+  try {
+    return await doSync();
+  } finally {
+    syncing = false;
+  }
+}
+
+async function doSync() {
+  var s = await storageGet(null);
+  var changes = {};
+  var counts = {};
+  var warnings = [];
+  var settings = s.settings || {};
+
+  if (s.epicSession) {
+    try {
+      var epicSession = await Epic.refresh(s.epicSession.refreshToken);
+      changes.epicSession = epicSession;
+      // Persistir antes de seguir: si el worker muere, el token rotado no se pierde.
+      await storageSet({ epicSession: epicSession });
+      // Primero el historial de pedidos: da títulos legibles (fuente del Library Exporter).
+      try {
+        var orderTitles = await Epic.fetchOrderHistoryTitles(null, epicSession);
+        // Un historial vacío no significa biblioteca vacía (juegos gratis,
+        // regalos, cuentas nuevas). En ese caso se usa la biblioteca real.
+        if (!orderTitles.length) throw new Error('Epic historial sin títulos');
+        changes.epicLibrary = orderTitles;
+        counts.epic = orderTitles.length;
+      } catch (orderError) {
+        warnings.push('Epic historial: ' + messageOf(orderError));
+        var epicEntries = await Epic.fetchLibrary(epicSession);
+        changes.epicLibrary = epicEntries;
+        counts.epic = epicEntries.length;
+        await storageSet(changes);
+        changes = {};
+        await Epic.resolveTitles(epicEntries, epicSession, async function () {
+          await storageSet({ epicLibrary: epicEntries });
+        });
+      }
+      changes.epicSyncedAt = now();
+    } catch (error) { warnings.push('Epic: ' + messageOf(error)); }
+  }
+
+  // Steam modo simple: sesión web, sin API key.
+  try {
+    var ids = await Steam.fetchSessionLibrary();
+    changes.steamOwnedIds = ids;
+    changes.steamSyncedAt = now();
+    counts.steam = ids.length;
+  } catch (error) {
+    warnings.push('Steam: ' + messageOf(error));
+  }
+
+  // GOG modo simple: sesión web. Con OAuth guardado, se prefiere el token.
+  if (s.gogSession) {
+    try {
+      var gogSession = await Gog.refresh(s.gogSession.refreshToken);
+      changes.gogSession = gogSession;
+      // GOG rota el refresh token: guardarlo antes de pedir la biblioteca
+      // evita que un 503 nos deje desconectados para siempre.
+      await storageSet({ gogSession: gogSession });
+      var gogEntries = await Gog.fetchLibrary(gogSession);
+      changes.gogLibrary = gogEntries;
+      changes.gogSyncedAt = now();
+      counts.gog = gogEntries.length;
+    } catch (error) { warnings.push('GOG: ' + messageOf(error)); }
+  } else {
+    try {
+      var gogEntriesSimple = await Gog.fetchSessionLibrary();
+      changes.gogLibrary = gogEntriesSimple;
+      changes.gogSyncedAt = now();
+      counts.gog = gogEntriesSimple.length;
+    } catch (error) { warnings.push('GOG: ' + messageOf(error)); }
+  }
+
+  if (s.xboxAuth && s.xboxAuth.kind === 'token') {
+    try {
+      var xboxEntries = await Xbox.fetchCollection();
+      changes.xboxLibrary = xboxEntries;
+      changes.xboxSyncedAt = now();
+      counts.xbox = xboxEntries.length;
+    } catch (error) { warnings.push('Xbox: ' + messageOf(error)); }
+  }
+
+  if (settings.hasGamePass) {
+    try {
+      var titles = await GamePass.fetchTitles({
+        market: settings.market || 'US',
+        platform: settings.gamepassPlatform || 'pc'
+      });
+      changes.gamepassTitles = titles;
+      changes.gamepassSyncedAt = now();
+      counts.gamepass = titles.length;
+    } catch (error) { warnings.push('Game Pass: ' + messageOf(error)); }
+  }
+
+  // No informar "sincronizado" si ninguna fuente respondió.
+  if (Object.keys(counts).length) changes.lastSync = now();
+  await storageSet(changes);
+  return { ok: true, counts: counts, warnings: warnings };
+}
+
+function buildBadges(title, alternateTitle, appId, s) {
+  var badges = [];
+  var titles = [title, alternateTitle].filter(Boolean);
+  var matchesAny = function (candidate) {
+    for (var i = 0; i < titles.length; i++) {
+      if (Norm.matches(titles[i], candidate)) return true;
+    }
+    return false;
+  };
+  // La sesión web actual manda: un AppID guardado de otra cuenta no probada
+  // no puede generar un cartel de propiedad.
+  var steamById = false;
+  if (appId && s.steamVerifiedOwned === true) {
+    badges.push({ kind: 'owned', source: 'Steam', detail: '' });
+    steamById = true;
+  }
+  if (!appId && s.steamTitleMatch) {
+    badges.push({ kind: 'owned', source: 'Steam', detail: '' });
+    steamById = true;
+  }
+
+  var sources = [
+    { list: s.epicLibrary, label: 'Epic', dateField: 'acquisitionDate' },
+    { list: s.xboxLibrary, label: 'Xbox', dateField: null },
+    { list: s.gogLibrary, label: 'GOG', dateField: null }
+  ];
+  if (!steamById) sources.push({ list: s.steamLibrary, label: 'Steam', dateField: null });
+
+  for (var i = 0; i < sources.length; i++) {
+    var source = sources[i];
+    var list = source.list || [];
+    for (var j = 0; j < list.length; j++) {
+      if (matchesAny(list[j].title)) {
+        badges.push({
+          kind: 'owned',
+          source: source.label,
+          detail: source.dateField ? (list[j][source.dateField] || '') : ''
+        });
+        break;
+      }
+    }
+  }
+
+  var settings = s.settings || {};
+  if (settings.hasGamePass) {
+    var gpTitles = s.gamepassTitles || [];
+    for (var k = 0; k < gpTitles.length; k++) {
+      if (matchesAny(gpTitles[k])) {
+        badges.push({ kind: 'gamepass', source: 'Game Pass', detail: settings.market || 'US' });
+        break;
+      }
+    }
+  }
+  return badges;
+}
+
+function debugCandidates(title, s, appId) {
+  var out = [];
+  if (appId) {
+    var ids = (s.steamOwnedIds || []).map(String);
+    out.push('Steam AppID ' + appId + ': userdata=' + (ids.indexOf(String(appId)) >= 0 ? 'sí' : 'no') +
+      ', verificado=' + (s.steamVerifiedOwned === true ? 'sí' : 'no'));
+  }
+  var gpEntries = (s.gamepassTitles || []).map(function (title) { return { title: title }; });
+  var lists = [
+    ['Epic', s.epicLibrary],
+    ['GOG', s.gogLibrary],
+    ['Steam', s.steamLibrary],
+    ['Xbox', s.xboxLibrary]
+  ];
+  if ((s.settings || {}).hasGamePass) lists.push(['Game Pass', gpEntries]);
+  for (var i = 0; i < lists.length; i++) {
+    var label = lists[i][0];
+    var entries = lists[i][1] || [];
+    var scored = [];
+    for (var j = 0; j < entries.length; j++) {
+      var value = Norm.similarity(title, entries[j].title);
+      if (value >= 0.4) scored.push({ title: entries[j].title, score: value });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    for (var k = 0; k < Math.min(3, scored.length); k++) {
+      out.push(label + ': "' + scored[k].title + '" (' + scored[k].score.toFixed(2) + ')');
+    }
+    if (label === 'Epic') {
+      var sample = entries.slice(0, 5).map(function (entry) { return String(entry.title).slice(0, 28); });
+      var guids = entries.filter(function (entry) { return /^[a-z0-9_-]{16,}$/i.test(String(entry.title || '')); }).length;
+      out.push('Epic GUIDs: ' + guids + '/' + entries.length);
+      out.push('Epic muestra: ' + sample.join(' | '));
+    }
+  }
+  if (s.steamTitleMatch) out.push('Steam título: "' + s.steamTitleMatch + '"');
+  if ((s.settings || {}).hasGamePass) {
+    out.push('Game Pass plataforma: ' + ((s.settings || {}).gamepassPlatform || 'pc'));
+  }
+  return out;
+}
+
+chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
+  (async function () {
+    switch (message && message.type) {
+      case 'EPIC_CODE': {
+        var epicSession = await Epic.loginWithCode(message.code);
+        // Cambiar de cuenta no debe heredar la biblioteca de la anterior.
+        await storageSet({ epicSession: epicSession, epicLibrary: [], epicSyncedAt: null });
+        await syncAll();
+        navigateDone(sender);
+        return { ok: true };
+      }
+      case 'GOG_CODE': {
+        var gogSession = await Gog.loginWithCode(message.code);
+        await storageSet({ gogSession: gogSession, gogLibrary: [], gogSyncedAt: null });
+        await syncAll();
+        navigateDone(sender);
+        return { ok: true };
+      }
+      case 'LOGIN_URL': return { url: Epic.loginUrl() };
+      case 'GOG_LOGIN_URL': return { url: Gog.loginUrl() };
+      case 'OPEN_STEAM': return { url: 'https://store.steampowered.com/' };
+      case 'SYNC': return await syncAll();
+      case 'STATE': return await getState();
+      case 'SETTINGS': {
+        var s = await storageGet(null);
+        var next = Object.assign({}, s.settings || {}, message.values || {});
+        await storageSet({ settings: next });
+        return { ok: true, settings: next };
+      }
+      case 'LOOKUP': {
+        var stored = await storageGet(null);
+        var appId = message.appId || '';
+        var cacheKey = [message.title || '', message.alternateTitle || '', appId,
+          stored.lastSync || '', (stored.steamOwnedIds || []).length].join('\u0000');
+        var cached = cachedLookup(cacheKey);
+        if (cached) return cached;
+        if (appId) {
+          // Consulta always-on: detecta cambio de cuenta y evita carteles
+          // heredados de otra sesión. El resultado se cachea 60 s.
+          stored.steamVerifiedOwned = false;
+          try { stored.steamVerifiedOwned = (await Steam.isOwned(appId)) === true; }
+          catch (error) { stored.steamVerifiedOwned = false; }
+        } else if ((stored.steamOwnedIds || []).length && message.title) {
+          stored.steamTitleMatch = null;
+          stored.steamVerifiedOwned = false;
+          var candidates = [message.title, message.alternateTitle].filter(Boolean);
+          for (var i = 0; i < candidates.length && !stored.steamTitleMatch; i++) {
+            try {
+              var found = await Steam.ownsByTitle(candidates[i], null);
+              // storesearch puede devolver otro juego que esté en la librería.
+              if (found && Norm.matches(candidates[i], found)) stored.steamTitleMatch = found;
+            } catch (error) { stored.steamTitleMatch = null; }
+          }
+        }
+        var result = {
+          badges: buildBadges(message.title || '', message.alternateTitle || '', appId, stored),
+          debug: debugCandidates(message.title || '', stored, appId)
+        };
+        rememberLookup(cacheKey, result);
+        return result;
+      }
+      case 'XBOX_START': {
+        var pending = await Xbox.startAuthorization();
+        await storageSet({ xboxLibrary: [], xboxSyncedAt: null });
+        if (chrome.alarms) chrome.alarms.create('xbox-poll', { periodInMinutes: 0.5 });
+        return { ok: true, data: pending };
+      }
+      case 'XBOX_POLL': {
+        var result = await Xbox.pollAuthorization();
+        if (result && result.ok) {
+          if (chrome.alarms) chrome.alarms.clear('xbox-poll');
+          await syncAll();
+        }
+        return { ok: true, data: result };
+      }
+      case 'XBOX_DISCONNECT':
+        await Xbox.disconnect();
+        await storageSet({ xboxLibrary: [], xboxSyncedAt: null });
+        if (chrome.alarms) chrome.alarms.clear('xbox-poll');
+        return { ok: true };
+      default: return { ok: false, error: 'Mensaje desconocido' };
+    }
+  })().then(sendResponse).catch(function (error) {
+    sendResponse({ ok: false, error: messageOf(error) });
+  });
+  return true;
+});
+
+if (chrome.alarms) {
+  chrome.alarms.onAlarm.addListener(function (alarm) {
+    if (alarm.name === 'gamer-dragon-sync') syncAll().catch(function () {});
+    if (alarm.name === 'xbox-poll') {
+      Xbox.pollAuthorization().then(function (result) {
+        if (result && result.ok) {
+          chrome.alarms.clear('xbox-poll');
+          syncAll().catch(function () {});
+        }
+      }).catch(function () {
+        // Si el device code expira o falla la red, no dejar el alarm vivo
+        // despertando el service worker cada 30 s para siempre.
+        chrome.alarms.clear('xbox-poll');
+      });
+    }
+  });
+}
+
+chrome.runtime.onInstalled.addListener(function () {
+  storageGet(null).then(function (s) {
+    var settings = s.settings || { hasGamePass: false, market: 'US' };
+    if (!settings.gamepassPlatform) settings.gamepassPlatform = 'pc';
+    storageSet({ settings: settings });
+  });
+  if (chrome.alarms) chrome.alarms.create('gamer-dragon-sync', { periodInMinutes: 1440 });
+});

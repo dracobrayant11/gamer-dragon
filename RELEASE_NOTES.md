@@ -1,0 +1,32 @@
+# Notas de versión
+
+## 0.2.2 (pendiente de publicación)
+
+### Correcciones de exactitud (evitan carteles falsos)
+
+- **Xbox**: `validityType` pasa de `All` a `Valid` y se filtran items sin estado `Active`. Microsoft documenta que `All` incluye licencias vencidas o revocadas; antes podían aparecer como `ES TUYO EN XBOX`.
+- **Comparación estricta**: ahora solo se muestra un cartel cuando los títulos coinciden exactamente después de normalizar acentos, ediciones y año. Ya no se confunden `Modern Warfare 2` con `3`, `Odyssey` con `Origins`, `GTA V` con `IV` ni `Hades` con `Hades II`. Se mantiene `Hollow Knight` = `Hollow Knight: Voidheart Edition`.
+- **Steam**: en cada ficha se verifica el AppID contra la sesión web actual, sin fiarse de IDs guardados de otra cuenta. `storesearch` se valida con el mismo comparador antes de afirmar propiedad.
+- **Cambio de cuenta**: al conectar Epic, GOG o Xbox se descarta la biblioteca anterior. Desconectar Xbox también borra su biblioteca.
+- **Game Pass**: por defecto solo PC (antes `all` mezclaba PC, consola y EA Play). `all` significa PC+consola; EA Play se elige explícitamente porque no todos los planes lo incluyen. Se consulta también el idioma local (es-ar/es-es/pt-br) para no perder títulos por idioma.
+- **Región EU eliminada**: `catalog.gamepass.com` devuelve 404 para `market=EU`; ahora ese caso avisa en lugar de dejar 0 juegos sin explicación.
+
+### Correcciones de robustez
+
+- `content.js` consultaba la ficha cada 400 ms por el `MutationObserver`; ahora espacia 30 s y el background cachea cada resultado 60 s. No hay llamadas de red repetidas por página.
+- `syncAll()` tiene guard de concurrencia: dos sincronizaciones simultáneas ya no pueden rotar el mismo refresh token.
+- Epic y GOG persisten el token rotado **antes** de pedir la biblioteca; un error de red ya no desconecta la cuenta para siempre.
+- Si el historial de pedidos de Epic viene vacío se usa la biblioteca real. La paginación repetida no entra en bucle.
+- `lastSync` solo se actualiza cuando alguna fuente respondió.
+- Conectar Xbox desde el popup dispara la primera sincronización. El alarm de device code se limpia si expira o hay error de red.
+- Cuentas Steam/GOG legítimamente vacías ya no se reportan como "sin sesión".
+- `auth-capture.js` y `gog-capture.js` muestran el error real si el canje falla, en vez de anunciar éxito.
+- Se quitó la rama muerta del modo avanzado con Steam Web API key (no tenía UI y dejaba la clave guardada sin poder borrarla).
+- Encabezado de la barra lateral corregido a `GAMER DRAGON`.
+
+Sin cambios en permisos, red propia ni política de privacidad. Los tokens siguen solo en `chrome.storage.local`.
+
+## 0.2.1
+
+- Popup compactado y botón de donación visible sin desplazamiento.
+- Nombre cambiado a `Gamer Dragon — ¿Ya lo tienes?`.

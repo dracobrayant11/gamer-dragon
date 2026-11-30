@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gamer Dragon — mockup de badges</title>
+<style>
+  :root{--bg:#101218;--panel:#191d26;--line:#2b3140;--txt:#e8ebf2;--muted:#9aa3b2;--own:#1f7a4d;--sub:#1d5f96;--info:#5a6072;--warn:#8a6d20}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px}
+  h1{margin:0 0 4px;font-size:22px}
+  .lead{color:var(--muted);margin:0 0 20px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid transparent}
+  .own{background:var(--own);border-color:#37b877;color:#eafff3}
+  .sub{background:var(--sub);border-color:#4ea3e8;color:#eaf6ff}
+  .info{background:var(--info);border-color:#8a93a8;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+  .store{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .bar{background:#0d0f14;border-bottom:1px solid var(--line);padding:9px 13px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between}
+  .body{padding:16px}
+  .hero{display:flex;gap:14px;align-items:flex-start}
+  .cover{width:104px;height:142px;border-radius:8px;flex:none;background:linear-gradient(150deg,#33405c,#151a24 70%);display:grid;place-items:center;color:#7f8aa3;font-size:11px;text-align:center;padding:8px}
+  .meta h2{margin:2px 0 8px;font-size:17px}
+  .price{color:#cfd6e4;font-size:13px;margin:0 0 10px}
+  .buy{display:inline-block;background:#2c6fbd;color:#fff;padding:8px 15px;border-radius:5px;font-weight:700;font-size:12px}
+  .badge{display:inline-flex;align-items:center;gap:8px;margin:10px 0 2px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 3px 14px #0006}
+  .badge small{font-weight:500;opacity:.85}
+  .note{margin-top:12px;padding:9px 11px;border:1px dashed #3a4254;border-radius:8px;color:var(--muted);font-size:12px}
+  .arrow{color:#ffcf6b;font-weight:700}
+  .popup{width:320px;background:#12151c;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:22px}
+  .popup h3{margin:0 0 10px;font-size:14px}
+  .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #242a37;font-size:12px}
+  .btn{margin-top:12px;background:#2a3140;color:#fff;border:0;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
+  code{background:#0006;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>Gamer Dragon — dónde se coloca el aviso</h1>
+<p class="lead">Mockup visual. El cartel lo inyecta el content script al lado del título y del botón de compra, nunca encima del precio.</p>
+
+<div class="legend">
+  <span class="chip own">● ES TUYO EN EPIC</span>
+  <span class="chip sub">● LO TIENES EN GAME PASS</span>
+</div>
+<p class="lead" style="margin:-10px 0 18px">Un juego puede tener <strong>varios carteles a la vez</strong>. No hay un cartel de "disponible": o es tuyo, o está en Game Pass.</p>
+
+<div class="grid">
+  <section class="store">
+    <div class="bar"><span>store.steampowered.com</span><span>content script</span></div>
+    <div class="body">
+      <div class="hero">
+        <div class="cover">PORTADA<br>JUEGO</div>
+        <div class="meta">
+          <h2>Hades II</h2>
+          <p class="price">ARS 12.499&nbsp; · &nbsp;-20%</p>
+          <span class="buy">Comprar</span>
+        </div>
+      </div>
+      <div class="badge own">● ES TUYO EN EPIC <small>· reclamado 14/07/2024</small></div>
+      <div class="badge sub">● LO TIENES EN GAME PASS <small>· PC</small></div>
+      <div class="note"><span class="arrow">→</span> Dos fuentes, dos carteles. Se insertan debajo del título, antes del bloque de compra.</div>
+    </div>
+  </section>
+
+  <section class="store">
+    <div class="bar"><span>store.epicgames.com</span><span>content script</span></div>
+    <div class="body">
+      <div class="hero">
+        <div class="cover">PORTADA<br>JUEGO</div>
+        <div class="meta">
+          <h2>Dave the Diver</h2>
+          <p class="price">US$ 19,99</p>
+          <span class="buy">Comprar ahora</span>
+        </div>
+      </div>
+      <div class="badge sub">● LO TIENES EN GAME PASS <small>· PC</small></div>
+      <div class="note"><span class="arrow">→</span> Epic tiene tienda web, así que el badge va en la ficha del producto. No confundir "en catálogo" con "en tu cuenta".</div>
+    </div>
+  </section>
+
+  <section class="store">
+    <div class="bar"><span>gog.com</span><span>content script</span></div>
+    <div class="body">
+      <div class="hero">
+        <div class="cover">PORTADA<br>JUEGO</div>
+        <div class="meta">
+          <h2>The Witcher 3: Wild Hunt</h2>
+          <p class="price">ARS 9.999</p>
+          <span class="buy">Comprar en GOG</span>
+        </div>
+      </div>
+      <div class="badge own">● ES TUYO EN GOG <small>· sincronización prevista</small></div>
+      <div class="note"><span class="arrow">→</span> Verde = propiedad verificada. Nunca mostramos "ES TUYO" sin una fuente autenticada.</div>
+    </div>
+  </section>
+
+  <section class="store">
+    <div class="bar"><span>eneba.com</span><span>content script</span></div>
+    <div class="body">
+      <div class="hero">
+        <div class="cover">PORTADA<br>JUEGO</div>
+        <div class="meta">
+          <h2>Horizon Zero Dawn</h2>
+          <p class="price">Desde ARS 6.100 · clave</p>
+          <span class="buy">Ver ofertas</span>
+        </div>
+      </div>
+      <div class="badge own">● ES TUYO EN STEAM <small>· comprado 03/02/2023</small></div>
+      <div class="note"><span class="arrow">→</span> Eneba no expone biblioteca: podemos avisar que ya lo tenés en otro lado, pero NO podemos importar lo que compraste ahí.</div>
+    </div>
+  </section>
+</div>
+
+<div class="popup">
+  <h3>Gamer Dragon — popup</h3>
+  <div class="row"><span>Estado</span><strong style="color:#5fd39a">Sincronizado</strong></div>
+  <div class="row"><span>Steam</span><span>142 juegos · 11:42</span></div>
+  <div class="row"><span>Epic</span><span>87 juegos · 11:40</span></div>
+  <div class="row"><span>GOG / Xbox</span><span style="color:#ffcf6b">sin conectar</span></div>
+  <div class="row"><span>Última Sync</span><span>hoy 11:42</span></div>
+  <button class="btn">Sincronizar ahora</button>
+</div>
+
+<p class="lead" style="margin-top:22px">Nota: el badge <strong>no tapa el botón de compra</strong> y se puede desactivar por tienda desde el popup.</p>
+</body>
+</html>

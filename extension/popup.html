@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gamer Dragon</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="head">
+  <h1>Gamer Dragon</h1>
+  <span class="head-tag">¿Ya lo tienes?</span>
+</div>
+
+<div id="status" class="muted">Cargando…</div>
+
+<div class="row">
+  <button id="sync" class="primary">Sincronizar todo</button>
+</div>
+<div class="row">
+  <button id="connect">Conectar Epic</button>
+  <button id="epic-account">Cuenta Epic</button>
+  <button id="open-steam">Abrir Steam</button>
+  <button id="gog-connect">Conectar GOG</button>
+</div>
+<div class="row">
+  <button id="xbox-connect">Conectar Xbox PC</button>
+  <button id="xbox-disconnect">Desconectar Xbox</button>
+</div>
+<div id="xbox-code" class="hint"></div>
+
+<div class="hint compact">Steam y GOG: iniciá sesión en la web. Epic: conectar una vez.</div>
+
+<div class="row settings">
+  <label class="check"><input type="checkbox" id="gp"> Game Pass</label>
+  <label class="check"><select id="gp-platform" aria-label="Catálogo de Game Pass">
+    <option value="pc">PC</option><option value="console">Consola</option>
+    <option value="all">PC+consola</option><option value="eaPlay">EA Play</option>
+    <option value="everything">Todo</option>
+  </select></label>
+  <label class="check">Región <select id="market">
+    <option value="US">US</option><option value="AR">AR</option><option value="ES">ES</option>
+    <option value="BR">BR</option>
+  </select></label>
+</div>
+
+<div class="support">
+  <img src="donate-qr.png" alt="QR para donar por PayPal" width="46" height="46">
+  <div class="support-text">
+    <strong>¿Te ahorró una compra?</strong>
+    <div class="hint">Ayudanos a seguir actualizando. Siempre gratis.</div>
+  </div>
+  <button id="donate">Apoyar ♥</button>
+</div>
+
+<div class="test">
+  <input id="title" placeholder="Probar un título…">
+  <button id="lookup">Consultar</button>
+  <div id="result"></div>
+</div>
+
+<p class="fine">"ES TUYO" = dato autenticado · Game Pass = acceso, no propiedad.</p>
+<script src="popup.js"></script>
+</body>
+</html>
