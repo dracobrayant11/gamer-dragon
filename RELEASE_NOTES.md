@@ -1,5 +1,12 @@
 # Notas de versión
 
+## 0.2.4
+
+- Autocompletado local en el buscador del popup: al escribir desde 2 caracteres se muestran hasta 8 coincidencias de todas las bibliotecas sincronizadas (Epic, Steam, GOG, Xbox y Game Pass).
+- Cada sugerencia muestra la tienda y, cuando el dato existe, si es **Juego** o **DLC**. Si no hay metadata, no se inventa el tipo.
+- Al elegir una sugerencia se usa el título completo y se coteja automáticamente en todas las plataformas, mostrando todos los carteles apilados.
+- Sin permisos nuevos, sin cambios de red ni de política de privacidad.
+
 ## 0.2.3
 
 - Actualizado el código QR de donación al proporcionado por el autor. El enlace de PayPal no cambió: `https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL`.

@@ -7,6 +7,10 @@ var gpEl = document.getElementById('gp');
 var gpPlatformEl = document.getElementById('gp-platform');
 var marketEl = document.getElementById('market');
 var resultEl = document.getElementById('result');
+var titleEl = document.getElementById('title');
+var suggestionsEl = document.getElementById('suggestions');
+var suggestTimer = null;
+var suggestQuery = '';
 
 function addStatusLine(name, state, label) {
   var row = document.createElement('div');
@@ -136,8 +140,40 @@ document.getElementById('donate').addEventListener('click', function () {
   chrome.tabs.create({ url: 'https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL' });
 });
 
-document.getElementById('lookup').addEventListener('click', async function () {
-  var response = await send({ type: 'LOOKUP', title: document.getElementById('title').value });
+function clearSuggestions() { suggestionsEl.replaceChildren(); }
+
+function renderSuggestions(items) {
+  suggestionsEl.replaceChildren();
+  (items || []).forEach(function (item) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'suggestion';
+    var name = document.createElement('span');
+    name.textContent = item.title;
+    var meta = document.createElement('em');
+    meta.textContent = (item.type ? item.type + ' · ' : '') + item.sources;
+    button.appendChild(name);
+    button.appendChild(meta);
+    button.addEventListener('click', function () {
+      titleEl.value = item.title;
+      clearSuggestions();
+      runLookup();
+    });
+    suggestionsEl.appendChild(button);
+  });
+}
+
+async function updateSuggestions() {
+  var query = titleEl.value.trim();
+  suggestQuery = query;
+  if (query.length < 2) { clearSuggestions(); return; }
+  var response = await send({ type: 'SUGGEST', query: query });
+  if (suggestQuery !== query) return;
+  renderSuggestions(response || []);
+}
+
+async function runLookup() {
+  var response = await send({ type: 'LOOKUP', title: titleEl.value });
   var badges = response.badges || [];
   resultEl.replaceChildren();
   if (!badges.length) {
@@ -163,6 +199,12 @@ document.getElementById('lookup').addEventListener('click', async function () {
     debug.textContent = response.debug.join(' · ');
     resultEl.appendChild(debug);
   }
+}
+
+document.getElementById('lookup').addEventListener('click', runLookup);
+titleEl.addEventListener('input', function () {
+  clearTimeout(suggestTimer);
+  suggestTimer = setTimeout(updateSuggestions, 150);
 });
 
 refresh();

@@ -226,6 +226,50 @@ function buildBadges(title, alternateTitle, appId, s) {
   return badges;
 }
 
+function suggestTitles(query, s) {
+  var q = Norm.norm(query || '');
+  if (q.length < 2) return [];
+  var found = Object.create(null);
+
+  function add(title, source, type) {
+    var name = String(title || '').trim();
+    if (!name) return;
+    var normalized = Norm.norm(name);
+    if (normalized.indexOf(q) < 0) return;
+    var key = Norm.canonical(name) || normalized;
+    var entry = found[key] || { title: name, sources: [], types: [] };
+    if (entry.sources.indexOf(source) < 0) entry.sources.push(source);
+    if (type && entry.types.indexOf(type) < 0) entry.types.push(type);
+    found[key] = entry;
+  }
+
+  (s.epicLibrary || []).forEach(function (entry) {
+    add(entry.title, 'Epic', entry.kind === 'dlc' ? 'DLC' : entry.kind === 'base' ? 'Juego' : '');
+  });
+  (s.xboxLibrary || []).forEach(function (entry) { add(entry.title, 'Xbox', ''); });
+  (s.gogLibrary || []).forEach(function (entry) { add(entry.title, 'GOG', ''); });
+  (s.steamLibrary || []).forEach(function (entry) { add(entry.title, 'Steam', ''); });
+  if ((s.settings || {}).hasGamePass) {
+    (s.gamepassTitles || []).forEach(function (title) { add(title, 'Game Pass', 'Juego'); });
+  }
+
+  var list = Object.keys(found).map(function (key) { return found[key]; });
+  list.sort(function (a, b) {
+    var aPrefix = Norm.norm(a.title).indexOf(q) === 0 ? 0 : 1;
+    var bPrefix = Norm.norm(b.title).indexOf(q) === 0 ? 0 : 1;
+    if (aPrefix !== bPrefix) return aPrefix - bPrefix;
+    if (a.title.length !== b.title.length) return a.title.length - b.title.length;
+    return a.title.localeCompare(b.title);
+  });
+  return list.slice(0, 8).map(function (entry) {
+    return {
+      title: entry.title,
+      sources: entry.sources.join(' · '),
+      type: entry.types[0] || ''
+    };
+  });
+}
+
 function debugCandidates(title, s, appId) {
   var out = [];
   if (appId) {
@@ -296,6 +340,8 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
         await storageSet({ settings: next });
         return { ok: true, settings: next };
       }
+      case 'SUGGEST':
+        return suggestTitles(message.query || '', await storageGet(null));
       case 'LOOKUP': {
         var stored = await storageGet(null);
         var appId = message.appId || '';

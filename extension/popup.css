@@ -23,6 +23,9 @@ button.primary{width:100%;background:#1d5f96;border-color:#4ea3e8}
 .support button{white-space:nowrap;background:#6d28d9;border-color:#a78bfa}
 .test{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;border-top:1px solid #2b3140;padding-top:7px}
 .test input{flex:1;min-width:120px}
+.suggestions{flex-basis:100%;display:flex;flex-direction:column;gap:2px}
+.suggestion{width:100%;display:flex;justify-content:space-between;gap:6px;text-align:left;padding:5px 7px;font-size:11px;background:#191d26;border-color:#2b3140}
+.suggestion em{color:#7f899b;font-style:normal;font-size:9px;white-space:nowrap}
 #result{flex-basis:100%;font-weight:700;font-size:11px}
 .fine{margin:6px 0 0;color:#7f899b;font-size:10px}
 .ok{color:#5fd39a}.warn{color:#ffcf6b}
