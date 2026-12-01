@@ -1,5 +1,10 @@
 # Notas de versión
 
+## 0.2.3
+
+- Actualizado el código QR de donación al proporcionado por el autor. El enlace de PayPal no cambió: `https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL`.
+- Sin cambios funcionales ni de permisos.
+
 ## 0.2.2 (pendiente de publicación)
 
 ### Correcciones de exactitud (evitan carteles falsos)

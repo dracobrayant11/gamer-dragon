@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gamer Dragon — ¿Ya lo tienes?",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Muestra si el juego que estás viendo ya es tuyo en otra plataforma o está incluido en Game Pass.",
   "background": { "service_worker": "background.js" },
   "icons": {
