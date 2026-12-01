@@ -5,6 +5,7 @@
 - Autocompletado local en el buscador del popup: al escribir desde 2 caracteres se muestran hasta 8 coincidencias de todas las bibliotecas sincronizadas (Epic, Steam, GOG, Xbox y Game Pass).
 - Cada sugerencia muestra la tienda y, cuando el dato existe, si es **Juego** o **DLC**. Si no hay metadata, no se inventa el tipo.
 - Al elegir una sugerencia se usa el título completo y se coteja automáticamente en todas las plataformas, mostrando todos los carteles apilados.
+- Nuevo ícono del dragón con control, recortado de la imagen proporcionada por el autor, en todos los tamaños (16/32/48/128/256).
 - Sin permisos nuevos, sin cambios de red ni de política de privacidad.
 
 ## 0.2.3
