@@ -24,6 +24,7 @@
     'base game'
   ];
   var TRAILING_MARKER = /\s+(voidheart|edition|remastered|goty)$/;
+  var TRAILING_PLATFORM = /\s+(xbox|pc game pass|game pass|xbox pc|windows|pc|console)$/;
 
   function norm(title) {
     return String(title || '')
@@ -58,6 +59,10 @@
       }
       if (TRAILING_MARKER.test(value)) {
         value = value.replace(TRAILING_MARKER, '').trim();
+        changed = true;
+      }
+      if (TRAILING_PLATFORM.test(value)) {
+        value = value.replace(TRAILING_PLATFORM, '').trim();
         changed = true;
       }
     }

@@ -1,5 +1,13 @@
 # Notas de versión
 
+## 0.2.5
+
+- Carteles automáticos en la **tienda web de Microsoft** (`apps.microsoft.com/detail/*`) y en las fichas de `www.xbox.com/*/games/store/*`.
+- El título se lee desde el shadow DOM de la tienda (*Hollow Knight PC* → *Hollow Knight*).
+- Los sufijos de plataforma al final del nombre (`Xbox PC`, `Game Pass`, `Windows`, etc.) ya no impiden el match, para los casos como Hollow Knight.
+- Versión de la extensión visible en una línea mínima al pie del popup.
+- Sin permisos nuevos de datos: se reusa la misma verificación local y de las tiendas.
+
 ## 0.2.4
 
 - Autocompletado local en el buscador del popup: al escribir desde 2 caracteres se muestran hasta 8 coincidencias de todas las bibliotecas sincronizadas (Epic, Steam, GOG, Xbox y Game Pass).

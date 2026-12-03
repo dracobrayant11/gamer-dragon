@@ -4,13 +4,32 @@
   var positionedBox = null;
   var positionedButton = null;
 
+  function findDeep(selector, root) {
+    root = root || document;
+    var found = root.querySelector ? root.querySelector(selector) : null;
+    if (found) return found;
+    var all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].shadowRoot) {
+        found = findDeep(selector, all[i].shadowRoot);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
   function pageTitle() {
     var pick = function (selector) {
       var node = document.querySelector(selector);
       return node && node.textContent ? node.textContent.trim() : '';
     };
     var meta = document.querySelector('meta[property="og:title"]');
-    var title = pick('#appHubAppName') || pick('.apphub_AppName') || pick('h1') ||
+    var msTitle = null;
+    if (/apps\.microsoft\.com|xbox\.com/i.test(location.hostname)) {
+      var deep = findDeep('h1.title');
+      if (deep && deep.textContent) msTitle = deep.textContent.trim();
+    }
+    var title = msTitle || pick('#appHubAppName') || pick('.apphub_AppName') || pick('h1') ||
       (meta && meta.content) || document.title || '';
     return title
       .replace(/\s*-\s*Steam Store\s*$/i, '')
@@ -36,6 +55,13 @@
       if (/wishlist|lista de deseados|lista de deseos/i.test(text)) return nodes[i];
     }
     return null;
+  }
+
+  function microsoftAnchor() {
+    if (!/apps\.microsoft\.com|xbox\.com/i.test(location.hostname)) return null;
+    var section = findDeep('.title-and-info-section') || findDeep('.logo-and-title');
+    if (!section) return null;
+    return { parent: section, before: null, shadow: true };
   }
 
   function sidebarAnchor() {
@@ -67,6 +93,11 @@
   function badgeElement(badge) {
     var el = document.createElement('div');
     el.className = 'gl-badge gl-' + badge.kind;
+    var isPass = badge.kind === 'gamepass';
+    el.style.cssText = 'display:inline-flex;align-items:center;padding:7px 12px;border-radius:7px;' +
+      'font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 3px 14px rgba(0,0,0,.35);' +
+      'color:' + (isPass ? '#eaf6ff' : '#eafff3') + ';background:' + (isPass ? '#1d5f96' : '#1f7a4d') +
+      ';border:1px solid ' + (isPass ? '#4ea3e8' : '#37b877');
     var label = badge.kind === 'owned'
       ? 'ES TUYO EN ' + String(badge.source || '').toUpperCase()
       : 'LO TIENES EN GAME PASS';
@@ -87,6 +118,18 @@
     var box = document.createElement('div');
     box.id = ID;
     for (var i = 0; i < badges.length; i++) box.appendChild(badgeElement(badges[i]));
+
+    var ms = microsoftAnchor();
+    if (ms) {
+      box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px;' +
+        'background:#191d26;border:1px solid #2b3140;border-radius:8px;font-family:system-ui';
+      var msHeading = document.createElement('div');
+      msHeading.textContent = 'GAMER DRAGON';
+      msHeading.style.cssText = 'width:100%;font-size:11px;letter-spacing:.6px;color:#9aa3b2;font-weight:800';
+      box.insertBefore(msHeading, box.firstChild);
+      ms.parent.insertBefore(box, ms.before);
+      return;
+    }
 
     var side = sidebarAnchor();
     if (side) {
@@ -141,6 +184,10 @@
   }
 
   run();
+  var initTimer = setInterval(function () {
+    run();
+    if (lastRunKey) { clearInterval(initTimer); }
+  }, 1000);
   new MutationObserver(run).observe(document.documentElement, {
     childList: true, subtree: true, characterData: true
   });

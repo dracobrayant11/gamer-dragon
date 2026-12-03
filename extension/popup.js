@@ -207,4 +207,9 @@ titleEl.addEventListener('input', function () {
   suggestTimer = setTimeout(updateSuggestions, 150);
 });
 
+var versionEl = document.getElementById('version');
+if (versionEl && chrome.runtime.getManifest) {
+  versionEl.textContent = 'v' + chrome.runtime.getManifest().version;
+}
+
 refresh();
