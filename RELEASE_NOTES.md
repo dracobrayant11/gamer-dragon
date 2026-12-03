@@ -1,5 +1,11 @@
 # Notas de versión
 
+## 0.2.6
+
+- Corregido el soporte para las fichas de `xbox.com`: ahora se inyecta tanto con `www` como sin `www`.
+- Si la página no tiene el ancla de Microsoft Store, el cartel se coloca debajo del título principal.
+- Sin cambios funcionales ni de permisos.
+
 ## 0.2.5
 
 - Carteles automáticos en la **tienda web de Microsoft** (`apps.microsoft.com/detail/*`) y en las fichas de `www.xbox.com/*/games/store/*`.

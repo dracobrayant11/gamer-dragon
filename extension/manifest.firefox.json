@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gamer Dragon — ¿Ya lo tienes?",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Muestra si el juego que estás viendo ya es tuyo en otra plataforma o está incluido en Game Pass.",
   "background": {
     "scripts": ["lib/normalize.js", "lib/epic.js", "lib/steam.js", "lib/gog.js", "lib/gamepass.js", "lib/xbox.js", "background.js"]
@@ -57,7 +57,8 @@
         "https://www.gog.com/*",
         "https://www.eneba.com/*",
         "https://apps.microsoft.com/detail/*",
-        "https://www.xbox.com/*/games/store/*"
+        "https://www.xbox.com/*/games/store/*",
+        "https://xbox.com/*/games/store/*"
       ],
       "js": ["content.js"],
       "css": ["content.css"],

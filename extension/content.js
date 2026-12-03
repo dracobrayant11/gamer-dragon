@@ -60,8 +60,12 @@
   function microsoftAnchor() {
     if (!/apps\.microsoft\.com|xbox\.com/i.test(location.hostname)) return null;
     var section = findDeep('.title-and-info-section') || findDeep('.logo-and-title');
-    if (!section) return null;
-    return { parent: section, before: null, shadow: true };
+    if (section) return { parent: section, before: null, shadow: true };
+    var heading = findDeep('h1');
+    if (heading && heading.parentElement) {
+      return { parent: heading.parentElement, before: heading.nextSibling, shadow: true };
+    }
+    return null;
   }
 
   function sidebarAnchor() {
