@@ -1,5 +1,5 @@
 if (typeof importScripts === 'function' && !globalThis.GameLedgerEpic) {
-  importScripts('lib/normalize.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
+  importScripts('lib/normalize.js', 'lib/health.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
 }
 
 var Epic = globalThis.GameLedgerEpic;
@@ -8,6 +8,9 @@ var Gog = globalThis.GameLedgerGog;
 var GamePass = globalThis.GameLedgerGamePass;
 var Xbox = globalThis.GameLedgerXbox;
 var Norm = globalThis.GameLedgerNormalize;
+var Health = globalThis.GameLedgerHealth;
+
+var HEALTH_KEYS = ['epic', 'steam', 'gog', 'xbox', 'gamepass'];
 
 // Evita llamadas de red repetidas cuando content.js vuelve a consultar la misma
 // ficha. Se invalida sola al sincronizar (lastSync cambia) o a los 60 s.
@@ -39,6 +42,16 @@ function navigateDone(sender) {
 function now() { return new Date().toISOString(); }
 function messageOf(error) { return String(error && error.message ? error.message : error); }
 
+function healthView(s) {
+  var stored = s.health || {};
+  var current = Date.now();
+  var view = {};
+  HEALTH_KEYS.forEach(function (key) {
+    view[key] = Health.level(stored[key], current);
+  });
+  return view;
+}
+
 async function getState() {
   var s = await storageGet(null);
   var settings = s.settings || { hasGamePass: false, market: 'US', gamepassPlatform: 'pc' };
@@ -58,6 +71,7 @@ async function getState() {
       count: (s.gamepassTitles || []).length,
       syncedAt: s.gamepassSyncedAt || null
     },
+    health: healthView(s),
     settings: settings,
     lastSync: s.lastSync || null
   };
@@ -81,6 +95,11 @@ async function doSync() {
   var counts = {};
   var warnings = [];
   var settings = s.settings || {};
+  var health = Object.assign({}, s.health || {});
+  var stamp = Date.now();
+  function mark(key, result) {
+    health[key] = Health.update(health[key], result, stamp);
+  }
 
   if (s.epicSession) {
     try {
@@ -88,6 +107,7 @@ async function doSync() {
       changes.epicSession = epicSession;
       // Persistir antes de seguir: si el worker muere, el token rotado no se pierde.
       await storageSet({ epicSession: epicSession });
+      var epicOutcome = { ok: true, category: 'fallback' };
       // Primero el historial de pedidos: da títulos legibles (fuente del Library Exporter).
       try {
         var orderTitles = await Epic.fetchOrderHistoryTitles(null, epicSession);
@@ -108,7 +128,11 @@ async function doSync() {
         });
       }
       changes.epicSyncedAt = now();
-    } catch (error) { warnings.push('Epic: ' + messageOf(error)); }
+      mark('epic', epicOutcome);
+    } catch (error) {
+      mark('epic', { ok: false, error: error });
+      warnings.push('Epic: ' + messageOf(error));
+    }
   }
 
   // Steam modo simple: sesión web, sin API key.
@@ -117,7 +141,9 @@ async function doSync() {
     changes.steamOwnedIds = ids;
     changes.steamSyncedAt = now();
     counts.steam = ids.length;
+    mark('steam', { ok: true });
   } catch (error) {
+    mark('steam', { ok: false, error: error });
     warnings.push('Steam: ' + messageOf(error));
   }
 
@@ -133,14 +159,22 @@ async function doSync() {
       changes.gogLibrary = gogEntries;
       changes.gogSyncedAt = now();
       counts.gog = gogEntries.length;
-    } catch (error) { warnings.push('GOG: ' + messageOf(error)); }
+      mark('gog', { ok: true });
+    } catch (error) {
+      mark('gog', { ok: false, error: error });
+      warnings.push('GOG: ' + messageOf(error));
+    }
   } else {
     try {
       var gogEntriesSimple = await Gog.fetchSessionLibrary();
       changes.gogLibrary = gogEntriesSimple;
       changes.gogSyncedAt = now();
       counts.gog = gogEntriesSimple.length;
-    } catch (error) { warnings.push('GOG: ' + messageOf(error)); }
+      mark('gog', { ok: true });
+    } catch (error) {
+      mark('gog', { ok: false, error: error });
+      warnings.push('GOG: ' + messageOf(error));
+    }
   }
 
   if (s.xboxAuth && s.xboxAuth.kind === 'token') {
@@ -149,7 +183,11 @@ async function doSync() {
       changes.xboxLibrary = xboxEntries;
       changes.xboxSyncedAt = now();
       counts.xbox = xboxEntries.length;
-    } catch (error) { warnings.push('Xbox: ' + messageOf(error)); }
+      mark('xbox', { ok: true });
+    } catch (error) {
+      mark('xbox', { ok: false, error: error });
+      warnings.push('Xbox: ' + messageOf(error));
+    }
   }
 
   if (settings.hasGamePass) {
@@ -161,11 +199,16 @@ async function doSync() {
       changes.gamepassTitles = titles;
       changes.gamepassSyncedAt = now();
       counts.gamepass = titles.length;
-    } catch (error) { warnings.push('Game Pass: ' + messageOf(error)); }
+      mark('gamepass', { ok: true });
+    } catch (error) {
+      mark('gamepass', { ok: false, error: error });
+      warnings.push('Game Pass: ' + messageOf(error));
+    }
   }
 
   // No informar "sincronizado" si ninguna fuente respondió.
   if (Object.keys(counts).length) changes.lastSync = now();
+  changes.health = health;
   await storageSet(changes);
   return { ok: true, counts: counts, warnings: warnings };
 }

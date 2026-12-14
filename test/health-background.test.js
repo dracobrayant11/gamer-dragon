@@ -1,0 +1,157 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+function loadHealth() {
+  const context = {};
+  vm.runInNewContext(fs.readFileSync('extension/lib/health.js', 'utf8'), context);
+  return context.GameLedgerHealth;
+}
+
+function loadBackground(seed, adapters, healthModule) {
+  const store = { ...seed };
+  const listeners = [];
+  const chrome = {
+    storage: {
+      local: {
+        get(keys, callback) {
+          if (keys == null) callback({ ...store });
+          else {
+            const wanted = Array.isArray(keys) ? keys : [keys];
+            callback(Object.fromEntries(wanted.filter((key) => key in store).map((key) => [key, store[key]])));
+          }
+        },
+        set(values, callback) { Object.assign(store, values); if (callback) callback(); }
+      }
+    },
+    runtime: {
+      onMessage: { addListener(listener) { listeners.push(listener); } },
+      onInstalled: { addListener() {} },
+      getURL(path) { return path; }
+    },
+    tabs: { update() {} }
+  };
+  const context = {
+    chrome,
+    console,
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    GameLedgerNormalize: { matches: (a, b) => a === b, norm: (a) => a, canonical: (a) => a, similarity: () => 0 },
+    GameLedgerHealth: healthModule,
+    GameLedgerEpic: adapters.epic,
+    GameLedgerSteam: adapters.steam,
+    GameLedgerGog: adapters.gog,
+    GameLedgerGamePass: adapters.gamepass,
+    GameLedgerXbox: adapters.xbox
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync('extension/background.js', 'utf8'), context);
+  assert.equal(listeners.length, 1);
+  const send = (message) => new Promise((resolve) => listeners[0](message, {}, resolve));
+  return { store, send };
+}
+
+const networkError = () => { throw new Error('fetch failed'); };
+const failingAdapters = () => ({
+  epic: {},
+  steam: { fetchSessionLibrary: networkError },
+  gog: { fetchSessionLibrary: networkError },
+  gamepass: { fetchTitles: networkError },
+  xbox: {}
+});
+
+test('repeated failed syncs preserve the last verified library and mark health offline', async () => {
+  const Health = loadHealth();
+  const old = Date.parse('2026-12-13T12:00:00Z');
+  const seed = {
+    steamLibrary: [{ title: 'Hades' }],
+    steamSyncedAt: '2026-12-13T12:00:00.000Z',
+    health: { steam: Health.update(null, { ok: true }, old) }
+  };
+  const { store, send } = loadBackground(seed, failingAdapters(), Health);
+
+  const first = await send({ type: 'SYNC' });
+  assert.equal(first.ok, true);
+  assert.equal(store.lastSync, undefined);
+  assert.deepEqual(store.steamLibrary, seed.steamLibrary);
+  assert.equal(Health.level(store.health.steam, Date.now()), 'fresh');
+
+  await send({ type: 'SYNC' });
+  assert.equal(Health.level(store.health.steam, Date.now()), 'offline');
+  assert.deepEqual(store.steamLibrary, seed.steamLibrary);
+  assert.equal(store.lastSync, undefined);
+
+  const state = await send({ type: 'STATE' });
+  assert.equal(state.health.steam, 'offline');
+  assert.equal(state.steam.count, 1);
+});
+
+test('partial sync advances lastSync and records auth failure without discarding successes', async () => {
+  const Health = loadHealth();
+  const adapters = {
+    epic: {
+      refresh: async () => ({ refreshToken: 'rotated' }),
+      fetchOrderHistoryTitles: async () => [{ title: 'Hades', acquisitionDate: '2026-01-01' }]
+    },
+    steam: { fetchSessionLibrary: async () => [] },
+    gog: { fetchSessionLibrary: () => { throw new Error('GOG: iniciá sesión en la web (HTTP 401)'); } },
+    gamepass: { fetchTitles: async () => [] },
+    xbox: {}
+  };
+  const { store, send } = loadBackground({ epicSession: { refreshToken: 'original' } }, adapters, Health);
+  const response = await send({ type: 'SYNC' });
+
+  assert.equal(response.ok, true);
+  assert.equal(store.lastSync != null, true);
+  assert.equal(store.epicLibrary.length, 1);
+  assert.equal(store.epicSession.refreshToken, 'rotated');
+  assert.equal(store.health.epic.state, 'degraded');
+  assert.equal(Health.level(store.health.gog, Date.now()), 'auth_required');
+  assert.deepEqual(response.warnings.filter((warning) => warning.startsWith('GOG:')).length, 1);
+});
+
+test('manifest wiring loads the health helper in both browsers', () => {
+  const chrome = JSON.parse(fs.readFileSync('extension/manifest.json', 'utf8'));
+  const firefox = JSON.parse(fs.readFileSync('extension/manifest.firefox.json', 'utf8'));
+  assert.ok(firefox.background.scripts.includes('lib/health.js'));
+  assert.equal(firefox.background.scripts.at(-1), 'background.js');
+  assert.equal(chrome.background.service_worker, 'background.js');
+  assert.ok(fs.readFileSync('extension/background.js', 'utf8').includes("'lib/health.js'"));
+});
+
+test('Epic library fallback refreshes health after an order-history success', async () => {
+  const Health = loadHealth();
+  let ordersFail = false;
+  const adapters = {
+    epic: {
+      refresh: async () => ({ refreshToken: 'rotated' }),
+      fetchOrderHistoryTitles: async () => {
+        if (ordersFail) throw new Error('fetch failed');
+        return [{ title: 'Hades' }];
+      },
+      fetchLibrary: async () => [{ title: 'Hades', kind: 'base' }],
+      resolveTitles: async () => {}
+    },
+    steam: { fetchSessionLibrary: networkError },
+    gog: { fetchSessionLibrary: networkError },
+    gamepass: { fetchTitles: networkError },
+    xbox: {}
+  };
+  const { store, send } = loadBackground(
+    { epicSession: { refreshToken: 'original' } }, adapters, Health
+  );
+
+  await send({ type: 'SYNC' });
+  const first = { ...store.health.epic };
+  assert.equal(first.lastCategory, 'fallback');
+
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  ordersFail = true;
+  const second = await send({ type: 'SYNC' });
+  assert.equal(second.counts.epic, 1);
+  assert.ok(store.health.epic.lastAttemptAt > first.lastAttemptAt);
+  assert.ok(store.health.epic.lastSuccessAt > first.lastSuccessAt);
+});

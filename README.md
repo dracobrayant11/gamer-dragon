@@ -66,6 +66,10 @@ Fuentes conectables:
 
 Carteles: `ES TUYO EN <TIENDA>` solo con entitlement autenticado y vigente (Xbox usa `validityType: Valid`). `LO TIENES EN GAME PASS` es acceso, no propiedad. Un juego puede mostrar varios carteles simultáneos. Los títulos se comparan por igualdad exacta después de quitar acentos, sufijos de edición y año: nunca se infiere propiedad de una secuela o de un título parecido. No existe el cartel de "disponible".
 
+### Salud por tienda
+
+El popup muestra, junto a cada fuente, `actualizado`, `desactualizado`, `datos alternativos`, `sin conexión`, `reconectá`, `con error` o `sin verificar`. La biblioteca verificada anteriormente se conserva: un fallo aislado de red no borra los datos ni muestra una alarma. La salud pasa a `sin conexión` recién después de dos fallos de red consecutivos; un error de autenticación se marca enseguida para pedir reconexión. Epic con historial de pedidos y biblioteca de respaldo se muestra como `datos alternativos`. Los carteles de propiedad siguen dependiendo solo de entitlements verificados, nunca de este estado.
+
 Publicación: Chrome Web Store tiene fee único de US$5 y cuentas nuevas con 2 slots; AMO es gratis pero revisa el código; Brave usa el store de Chrome. Pedimos `host_permissions` específicas, nunca `<all_urls>`.
 
 ## Donaciones (opcional)

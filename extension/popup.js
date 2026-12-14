@@ -11,14 +11,24 @@ var titleEl = document.getElementById('title');
 var suggestionsEl = document.getElementById('suggestions');
 var suggestTimer = null;
 var suggestQuery = '';
+var HEALTH_LABEL = {
+  fresh: 'actualizado', stale: 'desactualizado', degraded: 'datos alternativos',
+  offline: 'sin conexión', auth_required: 'reconectá', error: 'con error', unknown: 'sin verificar'
+};
 
-function addStatusLine(name, state, label) {
+function addStatusLine(name, state, label, health) {
   var row = document.createElement('div');
   var strong = document.createElement('strong');
   strong.className = state.connected ? 'ok' : 'warn';
   strong.textContent = state.connected ? state.count + ' juegos' : label;
   row.appendChild(document.createTextNode(name + ': '));
   row.appendChild(strong);
+  if (health && HEALTH_LABEL[health]) {
+    var detail = document.createElement('span');
+    detail.className = 'muted';
+    detail.textContent = ' · ' + HEALTH_LABEL[health];
+    row.appendChild(detail);
+  }
   statusEl.appendChild(row);
 }
 
@@ -26,14 +36,18 @@ async function refresh() {
   var state = await send({ type: 'STATE' });
   var settings = state.settings || {};
   statusEl.replaceChildren();
-  addStatusLine('Epic', state.epic, 'no conectado');
-  addStatusLine('Steam', state.steam, 'iniciá sesión en la web');
-  addStatusLine('GOG', state.gog, 'iniciá sesión en la web');
-  addStatusLine('Xbox', state.xbox, 'no conectado');
+  var health = state.health || {};
+  addStatusLine('Epic', state.epic, 'no conectado', health.epic);
+  addStatusLine('Steam', state.steam, 'iniciá sesión en la web', health.steam);
+  addStatusLine('GOG', state.gog, 'iniciá sesión en la web', health.gog);
+  addStatusLine('Xbox', state.xbox, 'no conectado', health.xbox);
 
   var gpRow = document.createElement('div');
   var gpValue = document.createElement('strong');
   gpValue.textContent = state.gamepass.enabled ? state.gamepass.count + ' juegos' : 'desactivado';
+  if (health.gamepass && HEALTH_LABEL[health.gamepass]) {
+    gpValue.textContent += ' · ' + HEALTH_LABEL[health.gamepass];
+  }
   gpRow.appendChild(document.createTextNode('Game Pass: '));
   gpRow.appendChild(gpValue);
   statusEl.appendChild(gpRow);
