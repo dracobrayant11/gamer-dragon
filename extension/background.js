@@ -1,5 +1,5 @@
 if (typeof importScripts === 'function' && !globalThis.GameLedgerEpic) {
-  importScripts('lib/normalize.js', 'lib/health.js', 'lib/activity.js', 'lib/permissions.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
+  importScripts('lib/normalize.js', 'lib/health.js', 'lib/activity.js', 'lib/permissions.js', 'lib/prime.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
 }
 
 var Epic = globalThis.GameLedgerEpic;
@@ -11,8 +11,9 @@ var Norm = globalThis.GameLedgerNormalize;
 var Health = globalThis.GameLedgerHealth;
 var Activity = globalThis.GameLedgerActivity;
 var Permissions = globalThis.GameLedgerPermissions;
+var Prime = globalThis.GameLedgerPrime;
 
-var HEALTH_KEYS = ['epic', 'steam', 'gog', 'xbox', 'gamepass'];
+var HEALTH_KEYS = ['epic', 'steam', 'gog', 'xbox', 'gamepass', 'prime'];
 
 // Evita llamadas de red repetidas cuando content.js vuelve a consultar la misma
 // ficha. Se invalida sola al sincronizar (lastSync cambia) o a los 60 s.
@@ -72,6 +73,13 @@ async function getState() {
       enabled: !!settings.hasGamePass,
       count: (s.gamepassTitles || []).length,
       syncedAt: s.gamepassSyncedAt || null
+    },
+    prime: {
+      enabled: !!settings.primeEnabled,
+      count: (s.primeLibrary || []).length,
+      syncedAt: s.primeSyncedAt || null,
+      externalClaims: s.primeExternalClaims || 0,
+      unknown: s.primeUnknown || 0
     },
     health: healthView(s),
     settings: settings,
@@ -227,6 +235,24 @@ async function doSync() {
   }
 
   // No informar "sincronizado" si ninguna fuente respondió.
+  if (settings.primeEnabled && await allowed('prime')) {
+    try {
+      var primeLookup = await Prime.fetchLookup(
+        typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+      var primeTitles = Prime.ownedTitles(primeLookup);
+      changes.primeLibrary = primeTitles.map(function (title) { return { title: title }; });
+      changes.primeSyncedAt = now();
+      changes.primeExternalClaims = Prime.externalClaimCount(primeLookup);
+      changes.primeUnknown = Prime.unknownCount(primeLookup);
+      counts.prime = primeTitles.length;
+      mark('prime', { ok: true });
+    } catch (error) {
+      mark('prime', { ok: false, error: error });
+      warnings.push('Prime: ' + messageOf(error));
+    }
+  }
+
+  // No informar "sincronizado" si ninguna fuente respondió.
   if (Object.keys(counts).length) changes.lastSync = now();
   changes.health = health;
   changes.activity = Activity.append(activity, {
@@ -262,7 +288,8 @@ function buildBadges(title, alternateTitle, appId, s) {
   var sources = [
     { list: s.epicLibrary, label: 'Epic', dateField: 'acquisitionDate' },
     { list: s.xboxLibrary, label: 'Xbox', dateField: null },
-    { list: s.gogLibrary, label: 'GOG', dateField: null }
+    { list: s.gogLibrary, label: 'GOG', dateField: null },
+    { list: s.primeLibrary, label: 'Amazon', dateField: null }
   ];
   if (!steamById) sources.push({ list: s.steamLibrary, label: 'Steam', dateField: null });
 
@@ -316,6 +343,7 @@ function suggestTitles(query, s) {
   });
   (s.xboxLibrary || []).forEach(function (entry) { add(entry.title, 'Xbox', ''); });
   (s.gogLibrary || []).forEach(function (entry) { add(entry.title, 'GOG', ''); });
+  (s.primeLibrary || []).forEach(function (entry) { add(entry.title, 'Amazon', ''); });
   (s.steamLibrary || []).forEach(function (entry) { add(entry.title, 'Steam', ''); });
   if ((s.settings || {}).hasGamePass) {
     (s.gamepassTitles || []).forEach(function (title) { add(title, 'Game Pass', 'Juego'); });
@@ -350,7 +378,8 @@ function debugCandidates(title, s, appId) {
     ['Epic', s.epicLibrary],
     ['GOG', s.gogLibrary],
     ['Steam', s.steamLibrary],
-    ['Xbox', s.xboxLibrary]
+    ['Xbox', s.xboxLibrary],
+    ['Amazon', s.primeLibrary]
   ];
   if ((s.settings || {}).hasGamePass) lists.push(['Game Pass', gpEntries]);
   for (var i = 0; i < lists.length; i++) {

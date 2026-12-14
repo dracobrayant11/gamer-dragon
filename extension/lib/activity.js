@@ -7,7 +7,7 @@
     'store_ok', 'store_error', 'store_degraded',
     'login_started', 'login_completed', 'settings_changed'
   ];
-  var SOURCES = ['epic', 'steam', 'gog', 'xbox', 'gamepass', 'settings', 'sync'];
+  var SOURCES = ['epic', 'steam', 'gog', 'xbox', 'gamepass', 'prime', 'settings', 'sync'];
   var OUTCOMES = ['start', 'success', 'failure', 'fallback'];
   var CATEGORIES = ['auth', 'network', 'rate_limit', 'store_changed', 'fallback', 'permission', 'unknown'];
 

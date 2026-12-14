@@ -23,6 +23,12 @@ function loadPermissions(granted = true) {
   return context.GameLedgerPermissions;
 }
 
+function loadPrime(fetchLookup) {
+  const context = { chrome: { declarativeNetRequest: { updateSessionRules: async () => {} } } };
+  vm.runInNewContext(fs.readFileSync('extension/lib/prime.js', 'utf8'), context);
+  return { ...context.GameLedgerPrime, fetchLookup };
+}
+
 function loadBackground(seed, adapters, healthModule, permissionsModule) {
   const store = { ...seed };
   const listeners = [];
@@ -58,6 +64,7 @@ function loadBackground(seed, adapters, healthModule, permissionsModule) {
     GameLedgerHealth: healthModule,
     GameLedgerActivity: loadActivity(),
     GameLedgerPermissions: permissionsModule || loadPermissions(true),
+    GameLedgerPrime: adapters.prime || { fetchLookup: async () => ({ entries: [] }) },
     GameLedgerEpic: adapters.epic,
     GameLedgerSteam: adapters.steam,
     GameLedgerGog: adapters.gog,
@@ -225,4 +232,35 @@ test('missing optional permission marks health permission_required without calli
   assert.equal(Health.level(store.health.gamepass, Date.now()), 'permission_required');
   const state = await send({ type: 'STATE' });
   assert.equal(state.health.epic, 'permission_required');
+});
+
+test('Prime sync stores only direct Amazon entitlements and badges them as owned', async () => {
+  const Health = loadHealth();
+  const lookup = {
+    signedIn: true, prime: true, entries: [
+      { title: 'Amazon Owned', claimed: true, direct: true },
+      { title: 'External Claim', claimed: true, direct: false }
+    ]
+  };
+  const adapters = {
+    prime: loadPrime(async () => lookup),
+    steam: { fetchSessionLibrary: async () => [] },
+    gog: { fetchSessionLibrary: async () => [] },
+    gamepass: { fetchTitles: async () => [] }
+  };
+  const { store, send } = loadBackground(
+    { settings: { primeEnabled: true } }, adapters, Health
+  );
+
+  const response = await send({ type: 'SYNC' });
+  assert.equal(response.ok, true);
+  assert.deepEqual([...store.primeLibrary].map((entry) => entry.title), ['Amazon Owned']);
+  assert.equal(store.primeExternalClaims, 1);
+  assert.equal(store.primeUnknown, 0);
+  assert.equal(Health.level(store.health.prime, Date.now()), 'fresh');
+
+  const lookupResult = await send({ type: 'LOOKUP', title: 'Amazon Owned' });
+  assert.equal(lookupResult.badges.some((badge) => badge.kind === 'owned' && badge.source === 'Amazon'), true);
+  const external = await send({ type: 'LOOKUP', title: 'External Claim' });
+  assert.equal(external.badges.length, 0);
 });

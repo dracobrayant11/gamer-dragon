@@ -71,7 +71,8 @@ test('Steam AppID yields no owned badge without Steam permission', async () => {
 test('popup permission requests only inside user-gesture handlers', () => {
   const p = fs.readFileSync('extension/popup.js', 'utf8');
   const s = p.indexOf('async function ensureSyncPermissions');
-  const e = p.indexOf('\n}\n', s) + 3;
+  const endMatch = p.slice(s).match(/\r?\n}\r?\n/);
+  const e = s + endMatch.index + endMatch[0].length;
   const event = (i) => {
     const before = p.slice(0, i);
     const last = before.lastIndexOf('addEventListener(');

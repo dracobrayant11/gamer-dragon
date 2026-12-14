@@ -85,7 +85,8 @@ test('fetchLookup uses the user session and a scoped Origin rule', async () => {
   const rule = dnr.addRules[0];
   assert.equal(rule.action.type, 'modifyHeaders');
   assert.deepEqual([...rule.action.requestHeaders].map((header) => ({ ...header })), [{ header: 'Origin', operation: 'set', value: api.ORIGIN }]);
-  assert.equal(rule.condition.urlFilters[0].urlFilter, 'https://luna.amazon.com/graphql*');
+  assert.equal(rule.condition.urlFilter, 'https://luna.amazon.com/graphql*');
+  assert.equal(rule.condition.urlFilters, undefined);
   const graphql = calls.find((entry) => entry[1] === api.GRAPHQL_URL);
   assert.equal(graphql[2].credentials, 'include');
   assert.equal(graphql[2].headers['csrf-token'], 'abc123');

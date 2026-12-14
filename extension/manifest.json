@@ -21,7 +21,7 @@
       "128": "icons/icon-128.png"
     }
   },
-  "permissions": ["storage", "alarms", "permissions"],
+  "permissions": ["storage", "alarms", "permissions", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [
     "https://www.epicgames.com/*",
     "https://store.steampowered.com/*",
@@ -40,7 +40,8 @@
     "https://login.live.com/*",
     "https://user.auth.xboxlive.com/*",
     "https://xsts.auth.xboxlive.com/*",
-    "https://collections.mp.microsoft.com/*"
+    "https://collections.mp.microsoft.com/*",
+    "https://luna.amazon.com/*"
   ],
   "content_scripts": [
     {

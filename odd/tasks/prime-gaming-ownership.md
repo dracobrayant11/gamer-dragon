@@ -12,9 +12,9 @@ S5. Preserve MPL-2.0, readable no-build JavaScript, version 0.2.6, strict title 
 
 ## Tasks
 
-P1 | S1-S3,S5 | parent inline | pending | Add `extension/lib/prime.js` with CSRF extraction, Luna GraphQL parsing and strict direct-entitlement filtering; add focused RED/GREEN tests. Risk: item 2 (session-based access). Commit: pending.
-P2 | S1-S4 | parent inline | pending | Integrate Prime into background state, sync, health, activity, permissions, optional Luna host and scoped Origin rewrite; preserve last-known-good data. Risk: item 2 (session/permissions). Commit: pending.
-P3 | S1,S2,S5 | parent inline | pending | Add popup control, four-locale strings, README/privacy/listing docs and integration tests. Risk: none. Commit: pending.
+P1 | S1-S3,S5 | parent inline | done | Add `extension/lib/prime.js` with CSRF extraction, Luna GraphQL parsing, strict direct-entitlement filtering, scoped DNR Origin rewrite and tests. Risk: item 2 (session-based access). Commit: daf42ec + 2de66e9 (parser PASS; verifier found an errors-with-partial-data gap, fixed and rechecked PASS; verifier found a wrong `urlFilters` DNR condition, fixed and rechecked PASS).
+P2 | S1-S4 | parent inline | done | Integrate Prime into background state, sync, health, activity, permissions, optional Luna host and scoped Origin rewrite; preserve last-known-good data. Risk: item 2 (session/permissions). Commit: pending (54/54 tests, typecheck; verifier PASS after DNR correction).
+P3 | S1,S2,S5 | parent inline | in_progress | Add popup control, four-locale strings, README/privacy/listing docs and integration tests. Risk: none. Commit: pending.
 P4 | S1-S5 | parent inline | pending | Run final suite, independent verification and native assessment; close with evidence and limitations. Risk: none. Commit: pending.
 
 ## Log
@@ -22,3 +22,4 @@ P4 | S1-S5 | parent inline | pending | Run final suite, independent verification
 L1. User request verbatim: "habiamos dicho que amazon no cuenta como tienda, solo se reclaman los juegos, pero aun asi, se puede implementar??"
 L2. User selected "Agregar como fuente de propiedad", then clarified the badge must behave exactly like the other stores and asked how the reference repo handles Prime Gaming. The reference was used only to understand read-vs-claim separation, regional Luna handling, CSRF, `isClaimed` tri-state and the Origin rewrite; no code was copied.
 L3. User selected "Validar con sesión real". Validation used the shared browser profile at `https://luna.amazon.com/claims/home`; the user signed in personally. A synchronous read-only GraphQL probe returned `status:200`, `hasData:true`, `errors:0`, 10 items, 2 direct entitlements, signed-in Prime true and `isClaimed=true` on all 10 offers. The probe returned no titles, tokens or personal data. Regional Luna hosts and historical `orders` schema remain unvalidated and are out of scope for P1.
+L4. Branch correction: P1 was first committed from main; the branch was deleted and recreated from a4c5188 on feature/reliability-i18n-collaboration, then the two P1 commits were cherry-picked as daf42ec and 2de66e9. The real branch point is a4c5188, not 4934c20; the header line remains as originally written and is clarified here. Independent P2 verification found one pre-existing DNR defect (`urlFilters` instead of `urlFilter`); the parent fixed it, added a regression assertion, and the bounded recheck passed. Real-browser DNR behavior remains unvalidated.

@@ -19,7 +19,8 @@
       'https://user.auth.xboxlive.com/*',
       'https://xsts.auth.xboxlive.com/*',
       'https://collections.mp.microsoft.com/*'
-    ]
+    ],
+    prime: ['https://luna.amazon.com/*']
   };
 
   function originsFor(store) {

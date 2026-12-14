@@ -86,7 +86,7 @@
           requestHeaders: [{ header: 'Origin', operation: 'set', value: ORIGIN }]
         },
         condition: {
-          urlFilters: [{ urlFilter: GRAPHQL_URL + '*' }],
+          urlFilter: GRAPHQL_URL + '*',
           resourceTypes: ['xmlhttprequest']
         }
       }]

@@ -17,6 +17,7 @@ test('each store maps only to its API origins', () => {
   ]);
   assert.ok(permissions.originsFor('steam').includes('https://api.steampowered.com/*'));
   assert.ok(permissions.originsFor('gamepass').includes('https://catalog.gamepass.com/*'));
+  assert.deepEqual([...permissions.originsFor('prime')], ['https://luna.amazon.com/*']);
   assert.deepEqual([...permissions.originsFor('unknown')], []);
 });
 
