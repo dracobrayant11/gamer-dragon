@@ -9,6 +9,12 @@ function loadHealth() {
   return context.GameLedgerHealth;
 }
 
+function loadActivity() {
+  const context = {};
+  vm.runInNewContext(fs.readFileSync('extension/lib/activity.js', 'utf8'), context);
+  return context.GameLedgerActivity;
+}
+
 function loadBackground(seed, adapters, healthModule) {
   const store = { ...seed };
   const listeners = [];
@@ -28,7 +34,8 @@ function loadBackground(seed, adapters, healthModule) {
     runtime: {
       onMessage: { addListener(listener) { listeners.push(listener); } },
       onInstalled: { addListener() {} },
-      getURL(path) { return path; }
+      getURL(path) { return path; },
+      getManifest() { return { version: '0.2.6' }; }
     },
     tabs: { update() {} }
   };
@@ -41,6 +48,7 @@ function loadBackground(seed, adapters, healthModule) {
     clearInterval,
     GameLedgerNormalize: { matches: (a, b) => a === b, norm: (a) => a, canonical: (a) => a, similarity: () => 0 },
     GameLedgerHealth: healthModule,
+    GameLedgerActivity: loadActivity(),
     GameLedgerEpic: adapters.epic,
     GameLedgerSteam: adapters.steam,
     GameLedgerGog: adapters.gog,
@@ -117,6 +125,7 @@ test('manifest wiring loads the health helper in both browsers', () => {
   const chrome = JSON.parse(fs.readFileSync('extension/manifest.json', 'utf8'));
   const firefox = JSON.parse(fs.readFileSync('extension/manifest.firefox.json', 'utf8'));
   assert.ok(firefox.background.scripts.includes('lib/health.js'));
+  assert.ok(firefox.background.scripts.includes('lib/activity.js'));
   assert.equal(firefox.background.scripts.at(-1), 'background.js');
   assert.equal(chrome.background.service_worker, 'background.js');
   assert.ok(fs.readFileSync('extension/background.js', 'utf8').includes("'lib/health.js'"));
@@ -154,4 +163,28 @@ test('Epic library fallback refreshes health after an order-history success', as
   assert.equal(second.counts.epic, 1);
   assert.ok(store.health.epic.lastAttemptAt > first.lastAttemptAt);
   assert.ok(store.health.epic.lastSuccessAt > first.lastSuccessAt);
+});
+
+test('report is previewed from scrubbed activity and opens a bounded GitHub issue', async () => {
+  const Health = loadHealth();
+  const Activity = loadActivity();
+  const seeded = Activity.append([], {
+    code: 'store_error', source: 'epic', message: 'token=super-secret', title: 'Hades'
+  }, 1000);
+  const { store, send } = loadBackground(
+    { activity: seeded, steamLibrary: [{ title: 'Hades' }] }, failingAdapters(), Health
+  );
+
+  await send({ type: 'SYNC' });
+  const report = await send({ type: 'REPORT' });
+  assert.equal(report.ok, true);
+  assert.equal(report.preview.includes('super-secret'), false);
+  assert.equal(report.preview.includes('Hades'), false);
+  assert.equal(report.url.startsWith('https://github.com/dracobrayant11/gamer-dragon/issues/new'), true);
+  assert.equal(JSON.stringify(store.activity).includes('token'), false);
+
+  const codes = store.activity.map((entry) => entry.code);
+  assert.ok(codes.includes('sync_started'));
+  assert.ok(codes.includes('sync_failed'));
+  assert.ok(codes.includes('store_error'));
 });

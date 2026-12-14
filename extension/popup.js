@@ -154,6 +154,26 @@ document.getElementById('donate').addEventListener('click', function () {
   chrome.tabs.create({ url: 'https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL' });
 });
 
+var reportUrl = null;
+var reportPreview = document.getElementById('report-preview');
+var reportOpen = document.getElementById('report-open');
+document.getElementById('report').addEventListener('click', async function () {
+  var response = await send({ type: 'REPORT' });
+  if (!response || !response.ok) {
+    reportPreview.hidden = false;
+    reportPreview.textContent = 'No se pudo generar el diagnóstico.';
+    reportOpen.hidden = true;
+    return;
+  }
+  reportUrl = response.url;
+  reportPreview.textContent = response.preview;
+  reportPreview.hidden = false;
+  reportOpen.hidden = false;
+});
+reportOpen.addEventListener('click', function () {
+  if (reportUrl) chrome.tabs.create({ url: reportUrl });
+});
+
 function clearSuggestions() { suggestionsEl.replaceChildren(); }
 
 function renderSuggestions(items) {

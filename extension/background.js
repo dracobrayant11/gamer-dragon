@@ -1,5 +1,5 @@
 if (typeof importScripts === 'function' && !globalThis.GameLedgerEpic) {
-  importScripts('lib/normalize.js', 'lib/health.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
+  importScripts('lib/normalize.js', 'lib/health.js', 'lib/activity.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
 }
 
 var Epic = globalThis.GameLedgerEpic;
@@ -9,6 +9,7 @@ var GamePass = globalThis.GameLedgerGamePass;
 var Xbox = globalThis.GameLedgerXbox;
 var Norm = globalThis.GameLedgerNormalize;
 var Health = globalThis.GameLedgerHealth;
+var Activity = globalThis.GameLedgerActivity;
 
 var HEALTH_KEYS = ['epic', 'steam', 'gog', 'xbox', 'gamepass'];
 
@@ -97,9 +98,19 @@ async function doSync() {
   var settings = s.settings || {};
   var health = Object.assign({}, s.health || {});
   var stamp = Date.now();
+  var activity = Array.isArray(s.activity) ? s.activity : [];
   function mark(key, result) {
     health[key] = Health.update(health[key], result, stamp);
+    var category = result.category || (result.ok ? null : Health.categorize(result.error));
+    activity = Activity.append(activity, {
+      code: !result.ok ? 'store_error' : (category === 'fallback' ? 'store_degraded' : 'store_ok'),
+      source: key,
+      outcome: !result.ok ? 'failure' : (category === 'fallback' ? 'fallback' : 'success'),
+      category: category,
+      httpStatus: result.error && result.error.status
+    }, stamp);
   }
+  activity = Activity.append(activity, { code: 'sync_started', source: 'sync', outcome: 'start' }, stamp);
 
   if (s.epicSession) {
     try {
@@ -209,6 +220,11 @@ async function doSync() {
   // No informar "sincronizado" si ninguna fuente respondió.
   if (Object.keys(counts).length) changes.lastSync = now();
   changes.health = health;
+  changes.activity = Activity.append(activity, {
+    code: Object.keys(counts).length ? 'sync_completed' : 'sync_failed',
+    source: 'sync',
+    outcome: Object.keys(counts).length ? 'success' : 'failure'
+  }, stamp);
   await storageSet(changes);
   return { ok: true, counts: counts, warnings: warnings };
 }
@@ -360,14 +376,26 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
       case 'EPIC_CODE': {
         var epicSession = await Epic.loginWithCode(message.code);
         // Cambiar de cuenta no debe heredar la biblioteca de la anterior.
-        await storageSet({ epicSession: epicSession, epicLibrary: [], epicSyncedAt: null });
+        var epicState = await storageGet(null);
+        await storageSet({
+          epicSession: epicSession, epicLibrary: [], epicSyncedAt: null,
+          activity: Activity.append(epicState.activity, {
+            code: 'login_completed', source: 'epic', outcome: 'success'
+          }, Date.now())
+        });
         await syncAll();
         navigateDone(sender);
         return { ok: true };
       }
       case 'GOG_CODE': {
         var gogSession = await Gog.loginWithCode(message.code);
-        await storageSet({ gogSession: gogSession, gogLibrary: [], gogSyncedAt: null });
+        var gogState = await storageGet(null);
+        await storageSet({
+          gogSession: gogSession, gogLibrary: [], gogSyncedAt: null,
+          activity: Activity.append(gogState.activity, {
+            code: 'login_completed', source: 'gog', outcome: 'success'
+          }, Date.now())
+        });
         await syncAll();
         navigateDone(sender);
         return { ok: true };
@@ -377,10 +405,25 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
       case 'OPEN_STEAM': return { url: 'https://store.steampowered.com/' };
       case 'SYNC': return await syncAll();
       case 'STATE': return await getState();
+      case 'REPORT': {
+        var storedReport = await storageGet(null);
+        var report = Activity.report(storedReport.activity, {
+          version: chrome.runtime.getManifest().version,
+          generatedAt: Date.now()
+        }, 20);
+        return {
+          ok: true,
+          preview: JSON.stringify(report, null, 2),
+          url: Activity.issueUrl(report, 'dracobrayant11/gamer-dragon')
+        };
+      }
       case 'SETTINGS': {
         var s = await storageGet(null);
         var next = Object.assign({}, s.settings || {}, message.values || {});
-        await storageSet({ settings: next });
+        var nextActivity = Activity.append(s.activity, {
+          code: 'settings_changed', source: 'settings', outcome: 'success'
+        }, Date.now());
+        await storageSet({ settings: next, activity: nextActivity });
         return { ok: true, settings: next };
       }
       case 'SUGGEST':

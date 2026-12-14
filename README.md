@@ -70,6 +70,10 @@ Carteles: `ES TUYO EN <TIENDA>` solo con entitlement autenticado y vigente (Xbox
 
 El popup muestra, junto a cada fuente, `actualizado`, `desactualizado`, `datos alternativos`, `sin conexión`, `reconectá`, `con error` o `sin verificar`. La biblioteca verificada anteriormente se conserva: un fallo aislado de red no borra los datos ni muestra una alarma. La salud pasa a `sin conexión` recién después de dos fallos de red consecutivos; un error de autenticación se marca enseguida para pedir reconexión. Epic con historial de pedidos y biblioteca de respaldo se muestra como `datos alternativos`. Los carteles de propiedad siguen dependiendo solo de entitlements verificados, nunca de este estado.
 
+### Reportar problema
+
+El popup incluye un botón **Reportar problema**. Genera una vista previa con metadatos fijos (versión, fecha, cantidad de eventos y hasta 20 eventos recientes) y abre un issue de GitHub recién cuando el usuario lo confirma. El registro interno se limita a 40 eventos con códigos fijos, fecha, tienda, resultado y categoría de error; nunca incluye títulos, tokens, códigos OAuth, URLs de retorno, identificadores de cuenta ni mensajes de error originales. No hay envío automático ni analítica.
+
 Publicación: Chrome Web Store tiene fee único de US$5 y cuentas nuevas con 2 slots; AMO es gratis pero revisa el código; Brave usa el store de Chrome. Pedimos `host_permissions` específicas, nunca `<all_urls>`.
 
 ## Donaciones (opcional)

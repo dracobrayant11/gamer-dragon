@@ -34,4 +34,6 @@ Pegarla en el campo *Privacy policy URL* del dashboard de Chrome Web Store, AMO 
 
 **Capturas:** usar `mockup.html` y `icon-preview.html` como referencia visual.
 
+**Reportar problema:** el popup ofrece un diagnóstico acotado y revisable antes de abrir GitHub. Es opcional, no incluye datos personales ni bibliotecas, y nada se envía automáticamente. Mencionarlo en el listing como una forma de colaborar sin exponer información.
+
 **Ícono:** `extension/icons/icon-128.png` (y variantes 16/32/48/256).

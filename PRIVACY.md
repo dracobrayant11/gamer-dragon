@@ -12,6 +12,8 @@ Podés borrar todo en cualquier momento:
 - Desconectando cada tienda desde el popup, y/o
 - Quitando la extensión desde `chrome://extensions` o `about:addons`.
 
+Además se guarda un registro acotado de actividad (máximo 40 eventos) con códigos fijos, fecha, tienda, resultado y categoría de error. Nunca incluye títulos de juegos, tokens, códigos OAuth, URLs de retorno, identificadores de cuenta ni mensajes de error originales. El botón **Reportar problema** muestra una vista previa de ese diagnóstico y solo abre GitHub si decidió enviarlo: no se publica ni se envía nada automáticamente.
+
 ## Con qué servicios se comunica la extensión
 
 Cuando conectás una cuenta o sincronizás, la extensión habla directamente con:
