@@ -1,5 +1,13 @@
 # Notas de versión
 
+## 0.2.7
+
+- Origen adicional de propiedad: **Prime Gaming / Amazon Luna**, de lectura. `ES TUYO EN AMAZON` aparece sólo cuando Amazon reporta `isClaimed: true` e `isDirectEntitlement: true`; los reclamos para otras tiendas se cuentan como diagnóstico, nunca como propiedad. El host de Luna es opcional y se pide al conectar Prime.
+- Idiomas nuevos: **francés, alemán y portugués de Portugal**. Ya estaban español, inglés, portugués brasileño, chino simplificado y japonés.
+- Reporte de problemas con diagnóstico generado por el usuario, sin envío automático.
+- Permisos de host de tiendas convertidos en opcionales y pedidos desde el popup al conectar cada fuente.
+- Versión visible en una línea mínima al pie del popup.
+
 ## 0.2.6
 
 - Corregido el soporte para las fichas de `xbox.com`: ahora se inyecta tanto con `www` como sin `www`.
