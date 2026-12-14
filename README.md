@@ -91,3 +91,7 @@ https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL
 Declarado también en `STORE_LISTING.md` para el listing de Chrome Web Store y AMO.
 
 No afiliado a Epic Games ni a Microsoft.
+
+## Colaboración
+
+Las contribuciones son bienvenidas. Leé `CONTRIBUTING.md` antes de abrir un pull request: incluye carga sin build, pruebas, reglas de traducción y el límite de no agregar reclamos automáticos ni tiendas sin aprobación. `CODE_OF_CONDUCT.md` describe la convivencia, y las plantillas en `.github/` cubren reportes y pull requests.

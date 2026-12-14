@@ -73,10 +73,10 @@ const failingAdapters = () => ({
 
 test('repeated failed syncs preserve the last verified library and mark health offline', async () => {
   const Health = loadHealth();
-  const old = Date.parse('2026-12-13T12:00:00Z');
+  const old = Date.now() - 2 * 60 * 60 * 1000;
   const seed = {
     steamLibrary: [{ title: 'Hades' }],
-    steamSyncedAt: '2026-12-13T12:00:00.000Z',
+    steamSyncedAt: new Date(old).toISOString(),
     health: { steam: Health.update(null, { ok: true }, old) }
   };
   const { store, send } = loadBackground(seed, failingAdapters(), Health);
