@@ -36,6 +36,8 @@
   "xboxCodePrefix": { "message": "Xbox 代码：" },
   "xboxCodeHint": { "message": " · 请在 Microsoft 标签页中确认。此弹窗只做验证。" },
   "diagnosticsReport": { "message": "报告问题" },
+  "primeConnect": { "message": "连接 Prime" },
+  "primeHint": { "message": "Amazon：在 Luna 登录并连接一次。仅显示已验证的所有权。" },
   "diagnosticsOpen": { "message": "携带诊断信息打开 GitHub" },
   "diagnosticsError": { "message": "无法生成诊断信息。" },
   "healthFresh": { "message": "已更新" },

@@ -36,6 +36,8 @@
   "xboxCodePrefix": { "message": "Código Xbox: " },
   "xboxCodeHint": { "message": " · aceptalo en la pestaña de Microsoft. Este popup verifica solo." },
   "diagnosticsReport": { "message": "Reportar problema" },
+  "primeConnect": { "message": "Conectar Prime" },
+  "primeHint": { "message": "Amazon: iniciá sesión en Luna y conectá una vez. Solo se muestra propiedad verificada." },
   "diagnosticsOpen": { "message": "Abrir GitHub con el diagnóstico" },
   "diagnosticsError": { "message": "No se pudo generar el diagnóstico." },
   "healthFresh": { "message": "actualizado" },

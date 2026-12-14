@@ -23,6 +23,7 @@ Cuando conectás una cuenta o sincronizás, la extensión habla directamente con
 - **GOG**: sesión de `gog.com` / `embed.gog.com`.
 - **Microsoft / Xbox**: device code de `login.live.com`, Xbox Live y `collections.mp.microsoft.com`, para leer tus títulos poseídos.
 - **Catálogo público de Game Pass** (`catalog.gamepass.com`).
+- **Amazon Luna / Prime Gaming** (`luna.amazon.com`): solo si conectás Prime. Lee el estado de reclamos con tu sesión de Amazon; no reclama juegos ni canjea códigos.
 
 Cuando visitás una ficha de una tienda, la extensión envía **el título de esa página** al servicio de búsqueda de esa misma tienda para poder reconocer el juego. No se construye un historial de navegación ni se guarda esa consulta.
 

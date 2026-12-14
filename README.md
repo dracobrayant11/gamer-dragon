@@ -63,6 +63,7 @@ Fuentes conectables:
 - **GOG**: modo simple con la sesión web (`embed.gog.com/account/getFilteredProducts`), sin OAuth. El botón *Conectar GOG* queda como alternativa con OAuth público del Galaxy client.
 - **Game Pass**: catálogo público (`catalog.gamepass.com` + `displaycatalog.mp.microsoft.com`), requiere activar *Game Pass*. Por defecto consulta solo **PC**, igual que antes. El selector permite *Consola*, *PC+consola*, *EA Play* o *Todo*; EA Play no se incluye por defecto porque no todos los planes lo cubren.
 - **Eneba**: no expone biblioteca; solo avisa si ya lo tenés en otra tienda.
+- **Prime Gaming / Amazon Luna**: fuente de lectura. Usa tu sesión de Amazon para ver entitlements directos; reclama cero juegos y no canjea claves. `ES TUYO EN AMAZON` aparece solo si Amazon reporta `isClaimed: true` **y** `isDirectEntitlement: true`. Un juego reclamado para otra tienda queda como diagnóstico (`reclamos externos`), nunca como propiedad. El host de Luna es opcional y se pide al conectar Prime.
 
 Carteles: `ES TUYO EN <TIENDA>` solo con entitlement autenticado y vigente (Xbox usa `validityType: Valid`). `LO TIENES EN GAME PASS` es acceso, no propiedad. Un juego puede mostrar varios carteles simultáneos. Los títulos se comparan por igualdad exacta después de quitar acentos, sufijos de edición y año: nunca se infiere propiedad de una secuela o de un título parecido. No existe el cartel de "disponible".
 

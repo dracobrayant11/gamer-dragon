@@ -12,7 +12,7 @@ async function ensureSyncPermissions(state) {
   if (state.epic && state.epic.connected) await Permissions.request('epic');
   if (state.gog && state.gog.connected) await Permissions.request('gog');
   if (state.xbox && state.xbox.connected) await Permissions.request('xbox');
-  if (state.gamepass && state.gamepass.enabled) await Permissions.request('gamepass');
+  if (state.prime && state.prime.enabled) await Permissions.request('prime');
 }
 
 function applyStaticI18n() {
@@ -74,6 +74,7 @@ async function refresh() {
   addStatusLine('Steam', state.steam, ['notConnectedWeb', 'iniciá sesión en la web'], health.steam);
   addStatusLine('GOG', state.gog, ['notConnectedWeb', 'iniciá sesión en la web'], health.gog);
   addStatusLine('Xbox', state.xbox, ['disconnected', 'no conectado'], health.xbox);
+  if (state.prime) addStatusLine('Amazon', state.prime, ['disconnected', 'no conectado'], health.prime);
 
   var gpRow = document.createElement('div');
   var gpValue = document.createElement('strong');
@@ -154,6 +155,13 @@ document.getElementById('open-steam').addEventListener('click', async function (
   await Permissions.request('steam');
   var response = await send({ type: 'OPEN_STEAM' });
   chrome.tabs.create({ url: response.url });
+});
+
+document.getElementById('prime-connect').addEventListener('click', async function () {
+  await Permissions.request('prime');
+  await send({ type: 'SETTINGS', values: { primeEnabled: true } });
+  chrome.tabs.create({ url: 'https://luna.amazon.com/claims/home' });
+  await refresh();
 });
 
 document.getElementById('sync').addEventListener('click', async function () {

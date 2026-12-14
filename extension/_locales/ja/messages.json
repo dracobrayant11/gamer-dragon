@@ -36,6 +36,8 @@
   "xboxCodePrefix": { "message": "Xbox コード: " },
   "xboxCodeHint": { "message": " · Microsoft のタブで承認してください。このポップアップは確認のみ行います。" },
   "diagnosticsReport": { "message": "問題を報告" },
+  "primeConnect": { "message": "Prime に接続" },
+  "primeHint": { "message": "Amazon: Luna にログインして一度接続してください。確認済みの所有のみ表示します。" },
   "diagnosticsOpen": { "message": "診断を添えて GitHub を開く" },
   "diagnosticsError": { "message": "診断を生成できませんでした。" },
   "healthFresh": { "message": "更新済み" },

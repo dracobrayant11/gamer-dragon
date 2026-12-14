@@ -36,6 +36,8 @@
   "xboxCodePrefix": { "message": "Xbox code: " },
   "xboxCodeHint": { "message": " · approve it in the Microsoft tab. This popup only verifies." },
   "diagnosticsReport": { "message": "Report a problem" },
+  "primeConnect": { "message": "Connect Prime" },
+  "primeHint": { "message": "Amazon: sign in on Luna and connect once. Only verified ownership is shown." },
   "diagnosticsOpen": { "message": "Open GitHub with the diagnostics" },
   "diagnosticsError": { "message": "Could not generate diagnostics." },
   "healthFresh": { "message": "up to date" },

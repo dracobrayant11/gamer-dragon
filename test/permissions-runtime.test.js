@@ -68,6 +68,25 @@ test('Steam AppID yields no owned badge without Steam permission', async () => {
   assert.equal(granted.calls(), 1);
 });
 
+test('popup exposes a Prime control that requests permission from a click', () => {
+  const html = fs.readFileSync('extension/popup.html', 'utf8');
+  const p = fs.readFileSync('extension/popup.js', 'utf8');
+  assert.ok(html.includes('id="prime-connect"'));
+  const handler = p.indexOf("'prime-connect'");
+  assert.ok(handler >= 0);
+  const request = p.indexOf("Permissions.request('prime')", handler);
+  assert.ok(request > handler && request - handler < 300);
+  assert.ok(p.slice(handler, handler + 400).includes("primeEnabled: true"));
+});
+
+test('privacy copies and listing describe read-only Prime without claiming', () => {
+  for (const path of ['PRIVACY.md', 'PRIVACY.html', 'privacy-site/index.html', 'README.md', 'STORE_LISTING.md']) {
+    const text = fs.readFileSync(path, 'utf8').toLowerCase();
+    assert.ok(text.includes('prime gaming') || text.includes('amazon luna'), path);
+    assert.ok(/no reclama|not claim|reclama cero/.test(text), path);
+  }
+});
+
 test('popup permission requests only inside user-gesture handlers', () => {
   const p = fs.readFileSync('extension/popup.js', 'utf8');
   const s = p.indexOf('async function ensureSyncPermissions');

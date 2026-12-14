@@ -36,4 +36,6 @@ Pegarla en el campo *Privacy policy URL* del dashboard de Chrome Web Store, AMO 
 
 **Reportar problema:** el popup ofrece un diagnóstico acotado y revisable antes de abrir GitHub. Es opcional, no incluye datos personales ni bibliotecas, y nada se envía automáticamente. Mencionarlo en el listing como una forma de colaborar sin exponer información.
 
+**Prime Gaming:** fuente opcional y solo de lectura. El listing puede aclarar que la extensión no reclama juegos ni canjea claves: muestra propiedad verificada de Amazon cuando Amazon la reporta como entitlement directo.
+
 **Ícono:** `extension/icons/icon-128.png` (y variantes 16/32/48/256).
