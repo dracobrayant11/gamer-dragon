@@ -2,6 +2,23 @@ function send(message) {
   return new Promise(function (resolve) { chrome.runtime.sendMessage(message, resolve); });
 }
 
+var t = (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t) || function (key, fallback) { return fallback || key; };
+
+function applyStaticI18n() {
+  if (chrome.i18n && chrome.i18n.getUILanguage) document.documentElement.lang = chrome.i18n.getUILanguage();
+  if (!document.querySelectorAll) return;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    el.textContent = t(el.getAttribute('data-i18n'), el.textContent);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+    el.placeholder = t(el.getAttribute('data-i18n-placeholder'), el.placeholder);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+    el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'), el.getAttribute('aria-label')));
+  });
+}
+applyStaticI18n();
+
 var statusEl = document.getElementById('status');
 var gpEl = document.getElementById('gp');
 var gpPlatformEl = document.getElementById('gp-platform');
@@ -12,21 +29,25 @@ var suggestionsEl = document.getElementById('suggestions');
 var suggestTimer = null;
 var suggestQuery = '';
 var HEALTH_LABEL = {
-  fresh: 'actualizado', stale: 'desactualizado', degraded: 'datos alternativos',
-  offline: 'sin conexión', auth_required: 'reconectá', error: 'con error', unknown: 'sin verificar'
+  fresh: ['healthFresh', 'actualizado'], stale: ['healthStale', 'desactualizado'],
+  degraded: ['healthDegraded', 'datos alternativos'], offline: ['healthOffline', 'sin conexión'],
+  auth_required: ['healthAuth', 'reconectá'], error: ['healthError', 'con error'],
+  unknown: ['healthUnknown', 'sin verificar']
 };
 
 function addStatusLine(name, state, label, health) {
   var row = document.createElement('div');
   var strong = document.createElement('strong');
   strong.className = state.connected ? 'ok' : 'warn';
-  strong.textContent = state.connected ? state.count + ' juegos' : label;
+  strong.textContent = state.connected
+    ? t('games', state.count + ' juegos', [state.count])
+    : t(label[0], label[1]);
   row.appendChild(document.createTextNode(name + ': '));
   row.appendChild(strong);
   if (health && HEALTH_LABEL[health]) {
     var detail = document.createElement('span');
     detail.className = 'muted';
-    detail.textContent = ' · ' + HEALTH_LABEL[health];
+    detail.textContent = ' · ' + t(HEALTH_LABEL[health][0], HEALTH_LABEL[health][1]);
     row.appendChild(detail);
   }
   statusEl.appendChild(row);
@@ -37,16 +58,18 @@ async function refresh() {
   var settings = state.settings || {};
   statusEl.replaceChildren();
   var health = state.health || {};
-  addStatusLine('Epic', state.epic, 'no conectado', health.epic);
-  addStatusLine('Steam', state.steam, 'iniciá sesión en la web', health.steam);
-  addStatusLine('GOG', state.gog, 'iniciá sesión en la web', health.gog);
-  addStatusLine('Xbox', state.xbox, 'no conectado', health.xbox);
+  addStatusLine('Epic', state.epic, ['disconnected', 'no conectado'], health.epic);
+  addStatusLine('Steam', state.steam, ['notConnectedWeb', 'iniciá sesión en la web'], health.steam);
+  addStatusLine('GOG', state.gog, ['notConnectedWeb', 'iniciá sesión en la web'], health.gog);
+  addStatusLine('Xbox', state.xbox, ['disconnected', 'no conectado'], health.xbox);
 
   var gpRow = document.createElement('div');
   var gpValue = document.createElement('strong');
-  gpValue.textContent = state.gamepass.enabled ? state.gamepass.count + ' juegos' : 'desactivado';
+  gpValue.textContent = state.gamepass.enabled
+    ? t('games', state.gamepass.count + ' juegos', [state.gamepass.count])
+    : t('disabled', 'desactivado');
   if (health.gamepass && HEALTH_LABEL[health.gamepass]) {
-    gpValue.textContent += ' · ' + HEALTH_LABEL[health.gamepass];
+    gpValue.textContent += ' · ' + t(HEALTH_LABEL[health.gamepass][0], HEALTH_LABEL[health.gamepass][1]);
   }
   gpRow.appendChild(document.createTextNode('Game Pass: '));
   gpRow.appendChild(gpValue);
@@ -54,8 +77,8 @@ async function refresh() {
 
   var syncRow = document.createElement('div');
   syncRow.className = 'muted';
-  syncRow.textContent = 'Última sync: ' +
-    (state.lastSync ? String(state.lastSync).slice(0, 16).replace('T', ' ') : 'nunca');
+  syncRow.textContent = t('lastSync', 'Última sync: ') +
+    (state.lastSync ? String(state.lastSync).slice(0, 16).replace('T', ' ') : t('never', 'nunca'));
   statusEl.appendChild(syncRow);
 
   gpEl.checked = !!settings.hasGamePass;
@@ -85,20 +108,21 @@ document.getElementById('xbox-connect').addEventListener('click', async function
   var response = await send({ type: 'XBOX_START' });
   var codeEl = document.getElementById('xbox-code');
   if (!response || !response.ok || !response.data) {
-    codeEl.textContent = 'Error: ' + (response && response.error ? response.error : 'desconocido');
+    codeEl.textContent = t('errorPrefix', 'Error: ') +
+      (response && response.error ? response.error : t('messageUnknown', 'desconocido'));
     return;
   }
   var data = response.data;
   chrome.tabs.create({ url: data.verificationUrl });
-  codeEl.textContent = 'Código Xbox: ' + data.userCode +
-    ' · aceptalo en la pestaña de Microsoft. Este popup verifica solo.';
+  codeEl.textContent = t('xboxCodePrefix', 'Código Xbox: ') + data.userCode +
+    t('xboxCodeHint', ' · aceptalo en la pestaña de Microsoft. Este popup verifica solo.');
   if (xboxTimer) clearInterval(xboxTimer);
   xboxTimer = setInterval(async function () {
     var poll = await send({ type: 'XBOX_POLL' });
     if (poll && poll.ok && poll.data && poll.data.ok) {
       clearInterval(xboxTimer);
       xboxTimer = null;
-      codeEl.textContent = 'Xbox conectado ✓';
+      codeEl.textContent = t('xboxConnected', 'Xbox conectado ✓');
       await refresh();
     }
   }, data.retryAfter || 5000);
@@ -107,7 +131,7 @@ document.getElementById('xbox-connect').addEventListener('click', async function
 document.getElementById('xbox-disconnect').addEventListener('click', async function () {
   if (xboxTimer) { clearInterval(xboxTimer); xboxTimer = null; }
   await send({ type: 'XBOX_DISCONNECT' });
-  document.getElementById('xbox-code').textContent = 'Xbox desconectado.';
+  document.getElementById('xbox-code').textContent = t('xboxDisconnected', 'Xbox desconectado.');
   await refresh();
 });
 
@@ -117,13 +141,14 @@ document.getElementById('open-steam').addEventListener('click', async function (
 });
 
 document.getElementById('sync').addEventListener('click', async function () {
-  statusEl.textContent = 'Sincronizando…';
+  statusEl.textContent = t('syncing', 'Sincronizando…');
   var response = await send({ type: 'SYNC' });
   if (!response || !response.ok) {
     statusEl.replaceChildren();
     var error = document.createElement('span');
     error.className = 'warn';
-    error.textContent = 'Error: ' + (response && response.error ? response.error : 'desconocido');
+    error.textContent = t('errorPrefix', 'Error: ') +
+      (response && response.error ? response.error : t('messageUnknown', 'desconocido'));
     statusEl.appendChild(error);
     return;
   }
@@ -161,7 +186,7 @@ document.getElementById('report').addEventListener('click', async function () {
   var response = await send({ type: 'REPORT' });
   if (!response || !response.ok) {
     reportPreview.hidden = false;
-    reportPreview.textContent = 'No se pudo generar el diagnóstico.';
+    reportPreview.textContent = t('diagnosticsError', 'No se pudo generar el diagnóstico.');
     reportOpen.hidden = true;
     return;
   }
@@ -185,7 +210,7 @@ function renderSuggestions(items) {
     var name = document.createElement('span');
     name.textContent = item.title;
     var meta = document.createElement('em');
-    meta.textContent = (item.type ? item.type + ' · ' : '') + item.sources;
+    meta.textContent = (item.type ? t(item.type === 'DLC' ? 'typeDlc' : 'typeGame', item.type) + ' · ' : '') + item.sources;
     button.appendChild(name);
     button.appendChild(meta);
     button.addEventListener('click', function () {
@@ -213,7 +238,7 @@ async function runLookup() {
   if (!badges.length) {
     var empty = document.createElement('span');
     empty.className = 'muted';
-    empty.textContent = 'Sin coincidencias';
+    empty.textContent = t('noMatches', 'Sin coincidencias');
     resultEl.appendChild(empty);
   } else {
     badges.forEach(function (badge, index) {
@@ -221,8 +246,8 @@ async function runLookup() {
       var chip = document.createElement('span');
       chip.className = badge.kind === 'owned' ? 'ok' : 'warn';
       chip.textContent = badge.kind === 'owned'
-        ? 'ES TUYO EN ' + String(badge.source).toUpperCase()
-        : 'LO TIENES EN GAME PASS';
+        ? t('badgeOwned', 'ES TUYO EN $1', [String(badge.source).toUpperCase()])
+        : t('badgeGamePass', 'LO TIENES EN GAME PASS');
       resultEl.appendChild(chip);
     });
   }

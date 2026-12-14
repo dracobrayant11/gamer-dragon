@@ -103,8 +103,12 @@
       'color:' + (isPass ? '#eaf6ff' : '#eafff3') + ';background:' + (isPass ? '#1d5f96' : '#1f7a4d') +
       ';border:1px solid ' + (isPass ? '#4ea3e8' : '#37b877');
     var label = badge.kind === 'owned'
-      ? 'ES TUYO EN ' + String(badge.source || '').toUpperCase()
-      : 'LO TIENES EN GAME PASS';
+      ? (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t
+        ? globalThis.GamerDragonI18n.t('badgeOwned', 'ES TUYO EN $1', [String(badge.source || '').toUpperCase()])
+        : 'ES TUYO EN ' + String(badge.source || '').toUpperCase())
+      : (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t
+        ? globalThis.GamerDragonI18n.t('badgeGamePass', 'LO TIENES EN GAME PASS')
+        : 'LO TIENES EN GAME PASS');
     var date = badge.kind === 'owned' && badge.detail
       ? ' · ' + String(badge.detail).slice(0, 10)
       : '';

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Gamer Dragon — ¿Ya lo tienes?",
+  "name": "__MSG_extensionName__",
   "version": "0.2.6",
-  "description": "Muestra si el juego que estás viendo ya es tuyo en otra plataforma o está incluido en Game Pass.",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "es",
   "background": {
     "scripts": ["lib/normalize.js", "lib/health.js", "lib/activity.js", "lib/epic.js", "lib/steam.js", "lib/gog.js", "lib/gamepass.js", "lib/xbox.js", "background.js"]
   },
@@ -14,7 +15,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Gamer Dragon",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -60,18 +61,18 @@
         "https://www.xbox.com/*/games/store/*",
         "https://xbox.com/*/games/store/*"
       ],
-      "js": ["content.js"],
+      "js": ["i18n.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://www.epicgames.com/id/api/redirect*"],
-      "js": ["auth-capture.js"],
+      "js": ["i18n.js", "auth-capture.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://embed.gog.com/on_login_success*"],
-      "js": ["gog-capture.js"],
+      "js": ["i18n.js", "gog-capture.js"],
       "run_at": "document_idle"
     }
   ]

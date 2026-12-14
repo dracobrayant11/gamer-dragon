@@ -3,42 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gamer Dragon</title>
+<title data-i18n="popupTitle">Gamer Dragon</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
 <div class="head">
-  <h1>Gamer Dragon</h1>
-  <span class="head-tag">¿Ya lo tienes?</span>
+  <h1 data-i18n="popupTitle">Gamer Dragon</h1>
+  <span class="head-tag" data-i18n="tagline">¿Ya lo tienes?</span>
 </div>
 
-<div id="status" class="muted">Cargando…</div>
+<div id="status" class="muted" data-i18n="loading">Cargando…</div>
 
 <div class="row">
-  <button id="sync" class="primary">Sincronizar todo</button>
+  <button id="sync" class="primary" data-i18n="syncAll">Sincronizar todo</button>
 </div>
 <div class="row">
-  <button id="connect">Conectar Epic</button>
-  <button id="epic-account">Cuenta Epic</button>
-  <button id="open-steam">Abrir Steam</button>
-  <button id="gog-connect">Conectar GOG</button>
+  <button id="connect" data-i18n="connectEpic">Conectar Epic</button>
+  <button id="epic-account" data-i18n="epicAccount">Cuenta Epic</button>
+  <button id="open-steam" data-i18n="openSteam">Abrir Steam</button>
+  <button id="gog-connect" data-i18n="connectGog">Conectar GOG</button>
 </div>
 <div class="row">
-  <button id="xbox-connect">Conectar Xbox PC</button>
-  <button id="xbox-disconnect">Desconectar Xbox</button>
+  <button id="xbox-connect" data-i18n="connectXbox">Conectar Xbox PC</button>
+  <button id="xbox-disconnect" data-i18n="disconnectXbox">Desconectar Xbox</button>
 </div>
 <div id="xbox-code" class="hint"></div>
 
-<div class="hint compact">Steam y GOG: iniciá sesión en la web. Epic: conectar una vez.</div>
+<div class="hint compact" data-i18n="steamGogHint">Steam y GOG: iniciá sesión en la web. Epic: conectar una vez.</div>
 
 <div class="row settings">
-  <label class="check"><input type="checkbox" id="gp"> Game Pass</label>
-  <label class="check"><select id="gp-platform" aria-label="Catálogo de Game Pass">
+  <label class="check"><input type="checkbox" id="gp"> <span data-i18n="gamePass">Game Pass</span></label>
+  <label class="check"><select id="gp-platform" data-i18n-aria="gamepassCatalog" aria-label="Catálogo de Game Pass">
     <option value="pc">PC</option><option value="console">Consola</option>
     <option value="all">PC+consola</option><option value="eaPlay">EA Play</option>
     <option value="everything">Todo</option>
   </select></label>
-  <label class="check">Región <select id="market">
+  <label class="check"><span data-i18n="region">Región</span> <select id="market">
     <option value="US">US</option><option value="AR">AR</option><option value="ES">ES</option>
     <option value="BR">BR</option>
   </select></label>
@@ -47,26 +47,27 @@
 <div class="support">
   <img src="donate-qr.png" alt="QR para donar por PayPal" width="46" height="46">
   <div class="support-text">
-    <strong>¿Te ahorró una compra?</strong>
-    <div class="hint">Ayudanos a seguir actualizando. Siempre gratis.</div>
+    <strong data-i18n="supportTitle">¿Te ahorró una compra?</strong>
+    <div class="hint" data-i18n="supportHint">Ayudanos a seguir actualizando. Siempre gratis.</div>
   </div>
-  <button id="donate">Apoyar ♥</button>
+  <button id="donate" data-i18n="donate">Apoyar ♥</button>
 </div>
 
 <div class="test">
-  <input id="title" placeholder="Probar un título…" autocomplete="off">
-  <button id="lookup">Consultar</button>
+  <input id="title" data-i18n-placeholder="testPlaceholder" placeholder="Probar un título…" autocomplete="off">
+  <button id="lookup" data-i18n="lookup">Consultar</button>
   <div id="suggestions" class="suggestions"></div>
   <div id="result"></div>
 </div>
 
-<p class="fine">"ES TUYO" = dato autenticado · Game Pass = acceso, no propiedad.</p>
+<p class="fine" data-i18n="finePrint">"ES TUYO" = dato autenticado · Game Pass = acceso, no propiedad.</p>
 <div class="report">
-  <button id="report">Reportar problema</button>
+  <button id="report" data-i18n="diagnosticsReport">Reportar problema</button>
   <pre id="report-preview" class="hint" hidden></pre>
-  <button id="report-open" hidden>Abrir GitHub con el diagnóstico</button>
+  <button id="report-open" data-i18n="diagnosticsOpen" hidden>Abrir GitHub con el diagnóstico</button>
 </div>
 <div id="version" class="version"></div>
+<script src="i18n.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

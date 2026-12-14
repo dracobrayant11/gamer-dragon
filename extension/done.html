@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gamer Dragon</title>
+<title data-i18n="popupTitle">Gamer Dragon</title>
 <style>
   body{margin:0;padding:60px 24px;background:#12151c;color:#e8ebf2;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
   .box{max-width:440px;margin:auto;background:#191d26;border:1px solid #2b3140;border-radius:14px;padding:32px}
@@ -14,9 +14,11 @@
 </head>
 <body>
 <div class="box">
-  <h1>Datos cargados ✓</h1>
-  <p>Ya podés cerrar esta ventana y volver al popup de Gamer Dragon.</p>
-  <p class="fine">El código se canjeó directamente con la tienda desde este navegador.</p>
+  <h1 data-i18n="doneTitle">Datos cargados ✓</h1>
+  <p data-i18n="doneMessage">Ya podés cerrar esta ventana y volver al popup de Gamer Dragon.</p>
+  <p class="fine" data-i18n="doneFine">El código se canjeó directamente con la tienda desde este navegador.</p>
 </div>
+<script src="i18n.js"></script>
+<script src="done.js"></script>
 </body>
 </html>

@@ -70,6 +70,10 @@ Carteles: `ES TUYO EN <TIENDA>` solo con entitlement autenticado y vigente (Xbox
 
 El popup muestra, junto a cada fuente, `actualizado`, `desactualizado`, `datos alternativos`, `sin conexión`, `reconectá`, `con error` o `sin verificar`. La biblioteca verificada anteriormente se conserva: un fallo aislado de red no borra los datos ni muestra una alarma. La salud pasa a `sin conexión` recién después de dos fallos de red consecutivos; un error de autenticación se marca enseguida para pedir reconexión. Epic con historial de pedidos y biblioteca de respaldo se muestra como `datos alternativos`. Los carteles de propiedad siguen dependiendo solo de entitlements verificados, nunca de este estado.
 
+### Idiomas
+
+La extensión usa mensajes nativos del navegador con `default_locale: "es"` e incluye catálogos para **español, inglés, japonés y chino simplificado** (`_locales/{es,en,ja,zh_CN}/messages.json`). El contexto sin `chrome.i18n` conserva textos de respaldo legibles en el código. Las pruebas verifican que los cuatro catálogos tengan las mismas claves y los mismos placeholders, y que los carteles sigan distinguiendo propiedad de acceso por suscripción.
+
 ### Reportar problema
 
 El popup incluye un botón **Reportar problema**. Genera una vista previa con metadatos fijos (versión, fecha, cantidad de eventos y hasta 20 eventos recientes) y abre un issue de GitHub recién cuando el usuario lo confirma. El registro interno se limita a 40 eventos con códigos fijos, fecha, tienda, resultado y categoría de error; nunca incluye títulos, tokens, códigos OAuth, URLs de retorno, identificadores de cuenta ni mensajes de error originales. No hay envío automático ni analítica.

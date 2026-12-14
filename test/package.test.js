@@ -46,6 +46,11 @@ test('store packages contain LICENSE and the correct browser manifest', { skip: 
     assert.ok(entries.includes('LICENSE'), 'LICENSE must be at the ZIP root');
     assert.ok(entries.includes('manifest.json'));
     assert.ok(!entries.includes('manifest.firefox.json'));
+    assert.ok(entries.includes('i18n.js'));
+    assert.ok(entries.includes('done.js'));
+    for (const locale of ['es', 'en', 'ja', 'zh_CN']) {
+      assert.ok(entries.includes(`_locales/${locale}/messages.json`), locale);
+    }
   }
 });
 
