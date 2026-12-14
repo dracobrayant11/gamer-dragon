@@ -61,6 +61,50 @@ test('malformed payloads produce an empty unknown lookup', () => {
   }
 });
 
+test('fetchLookup uses the user session and a scoped Origin rule', async () => {
+  const calls = [];
+  const ctx = {
+    chrome: {
+      declarativeNetRequest: {
+        updateSessionRules: async (options) => { calls.push(['dnr', options]); }
+      }
+    }
+  };
+  vm.runInNewContext(source, ctx);
+  const api = ctx.GameLedgerPrime;
+  const payload = { data: { currentUser: { isSignedIn: true, isAmazonPrime: true }, games: { items: [] } } };
+  const fetchImpl = async (url, options) => {
+    calls.push(['fetch', url, options]);
+    if (url === api.CLAIMS_URL) return { text: async () => '<input name="csrf-key" value="abc123">' };
+    return { ok: true, status: 200, json: async () => payload };
+  };
+
+  const lookup = await api.fetchLookup(fetchImpl);
+  assert.equal(lookup.signedIn, true);
+  const dnr = calls.find((entry) => entry[0] === 'dnr')[1];
+  const rule = dnr.addRules[0];
+  assert.equal(rule.action.type, 'modifyHeaders');
+  assert.deepEqual([...rule.action.requestHeaders].map((header) => ({ ...header })), [{ header: 'Origin', operation: 'set', value: api.ORIGIN }]);
+  assert.equal(rule.condition.urlFilters[0].urlFilter, 'https://luna.amazon.com/graphql*');
+  const graphql = calls.find((entry) => entry[1] === api.GRAPHQL_URL);
+  assert.equal(graphql[2].credentials, 'include');
+  assert.equal(graphql[2].headers['csrf-token'], 'abc123');
+  assert.equal(JSON.stringify(lookup).includes('abc123'), false);
+});
+
+test('fetchLookup fails closed without CSRF or a DNR API', async () => {
+  const bareContext = {};
+  vm.runInNewContext(source, bareContext);
+  const api = bareContext.GameLedgerPrime;
+  const noCsrf = async () => ({ text: async () => '<html></html>' });
+  await assert.rejects(api.fetchLookup(noCsrf), /csrf/i);
+
+  const withCsrf = async (url) => url === api.CLAIMS_URL
+    ? { text: async () => '<input name="csrf-key" value="abc">' }
+    : { ok: true, json: async () => ({}) };
+  await assert.rejects(api.fetchLookup(withCsrf), /declarativeNetRequest|Origin/i);
+});
+
 test('GraphQL errors with partial data fail closed', () => {
   const parsed = prime.parseLookup({
     errors: [{ message: 'partial failure' }],

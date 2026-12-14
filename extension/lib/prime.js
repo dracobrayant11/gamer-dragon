@@ -71,9 +71,54 @@
     return entries.filter(function (entry) { return entry.claimed === null; }).length;
   }
 
+  async function ensureOriginRule() {
+    var dnr = root.chrome && root.chrome.declarativeNetRequest;
+    if (!dnr || !dnr.updateSessionRules) {
+      throw new Error('declarativeNetRequest unavailable: no se puede fijar el Origin de Luna');
+    }
+    await dnr.updateSessionRules({
+      removeRuleIds: [1],
+      addRules: [{
+        id: 1,
+        priority: 1,
+        action: {
+          type: 'modifyHeaders',
+          requestHeaders: [{ header: 'Origin', operation: 'set', value: ORIGIN }]
+        },
+        condition: {
+          urlFilters: [{ urlFilter: GRAPHQL_URL + '*' }],
+          resourceTypes: ['xmlhttprequest']
+        }
+      }]
+    });
+  }
+
+  async function fetchLookup(fetchImpl) {
+    var fetcher = fetchImpl || (root.fetch ? root.fetch.bind(root) : null);
+    if (!fetcher) throw new Error('fetch unavailable');
+    var page = await fetcher(CLAIMS_URL, { credentials: 'include' });
+    var csrf = extractCsrf(await page.text());
+    if (!csrf) throw new Error('Prime: no se pudo leer csrf de Luna');
+    await ensureOriginRule();
+    var response = await fetcher(GRAPHQL_URL, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'content-type': 'application/json',
+        'csrf-token': csrf,
+        'client-id': 'CarboniteApp',
+        'prime-gaming-language': 'es'
+      },
+      body: JSON.stringify({ operationName: 'PrimeFreeGames', variables: { pageSize: 999 }, query: QUERY })
+    });
+    if (!response.ok) throw new Error('Prime GraphQL HTTP ' + response.status);
+    return parseLookup(await response.json());
+  }
+
   root.GameLedgerPrime = {
     CLAIMS_URL: CLAIMS_URL, GRAPHQL_URL: GRAPHQL_URL, ORIGIN: ORIGIN, QUERY: QUERY,
     extractCsrf: extractCsrf, parseLookup: parseLookup, ownedTitles: ownedTitles,
-    externalClaimCount: externalClaimCount, unknownCount: unknownCount
+    externalClaimCount: externalClaimCount, unknownCount: unknownCount,
+    ensureOriginRule: ensureOriginRule, fetchLookup: fetchLookup
   };
 })(globalThis);
