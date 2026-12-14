@@ -36,7 +36,7 @@ Both ZIPs must include `LICENSE` at the root.
 
 ## Translations
 
-Locales live in `extension/_locales/<locale>/messages.json`. We ship `es`, `en`, `ja` and `zh_CN`; `es` is the default.
+Locales live in `extension/_locales/<locale>/messages.json`. We ship `es`, `en`, `ja`, `zh_CN` and `pt_BR`; `es` is the default.
 
 1. Copy the key set from `es/messages.json`; do not add or remove keys in a single locale.
 2. Keep `$1`, `$2` placeholders identical across all catalogs.

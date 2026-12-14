@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const locales = ['es', 'en', 'ja', 'zh_CN'];
+const locales = ['es', 'en', 'ja', 'zh_CN', 'pt_BR'];
 const catalogs = Object.fromEntries(locales.map((locale) => [
   locale,
   JSON.parse(fs.readFileSync(`extension/_locales/${locale}/messages.json`, 'utf8'))
