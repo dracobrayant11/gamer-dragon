@@ -9,7 +9,7 @@
   ];
   var SOURCES = ['epic', 'steam', 'gog', 'xbox', 'gamepass', 'settings', 'sync'];
   var OUTCOMES = ['start', 'success', 'failure', 'fallback'];
-  var CATEGORIES = ['auth', 'network', 'rate_limit', 'store_changed', 'fallback', 'unknown'];
+  var CATEGORIES = ['auth', 'network', 'rate_limit', 'store_changed', 'fallback', 'permission', 'unknown'];
 
   function oneOf(value, allowed) {
     for (var i = 0; i < allowed.length; i++) if (allowed[i] === value) return value;

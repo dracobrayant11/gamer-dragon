@@ -5,7 +5,7 @@
   "description": "__MSG_extensionDescription__",
   "default_locale": "es",
   "background": {
-    "scripts": ["lib/normalize.js", "lib/health.js", "lib/activity.js", "lib/epic.js", "lib/steam.js", "lib/gog.js", "lib/gamepass.js", "lib/xbox.js", "background.js"]
+    "scripts": ["lib/normalize.js", "lib/health.js", "lib/activity.js", "lib/permissions.js", "lib/epic.js", "lib/steam.js", "lib/gog.js", "lib/gamepass.js", "lib/xbox.js", "background.js"]
   },
   "icons": {
     "16": "icons/icon-16.png",
@@ -23,17 +23,19 @@
       "128": "icons/icon-128.png"
     }
   },
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "permissions"],
   "host_permissions": [
+    "https://www.epicgames.com/*",
+    "https://store.steampowered.com/*",
+    "https://embed.gog.com/*"
+  ],
+  "optional_host_permissions": [
     "https://account-public-service-prod03.ol.epicgames.com/*",
     "https://accounts.epicgames.com/*",
     "https://library-service.live.use1a.on.epicgames.com/*",
     "https://catalog-public-service-prod06.ol.epicgames.com/*",
-    "https://www.epicgames.com/*",
     "https://api.steampowered.com/*",
-    "https://store.steampowered.com/*",
     "https://auth.gog.com/*",
-    "https://embed.gog.com/*",
     "https://api.gog.com/*",
     "https://catalog.gamepass.com/*",
     "https://displaycatalog.mp.microsoft.com/*",

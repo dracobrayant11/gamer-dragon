@@ -38,9 +38,10 @@ No hay analítica, pixels de seguimiento, publicidad ni SDKs de monetización. N
 
 ## Permisos solicitados
 
-- `storage`: guardar tokens y bibliotecas en tu navegador.
+- `storage`: guardar tokens, bibliotecas y el registro acotado de actividad en tu navegador.
 - `alarms`: reintentar la verificación de Xbox y sincronizar periódicamente.
-- Host permissions específicas de Epic, Steam, GOG, Microsoft y Xbox: necesarias para las consultas descriptas. No se pide acceso global a todos los sitios.
+- `permissions`: pedir acceso a cada API de tienda cuando el usuario lo habilita.
+- Host permissions específicas para inyectar los carteles en las páginas de tienda. Las APIs de Epic, Steam, GOG, Microsoft y Game Pass son **opcionales**: se piden al conectar esa tienda o antes de sincronizar, y podés revocarlas cuando quieras. Si no están concedidas, esa tienda se marca como `permiso requerido` y no se intenta la llamada.
 
 ## Contacto
 

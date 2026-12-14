@@ -45,6 +45,7 @@
   "healthAuth": { "message": "请重新连接" },
   "healthError": { "message": "出错" },
   "healthUnknown": { "message": "未验证" },
+  "healthPermission": { "message": "需要权限" },
   "badgeOwned": { "message": "已在 $1 拥有" },
   "badgeGamePass": { "message": "包含在 GAME PASS 中" },
   "typeGame": { "message": "游戏" },

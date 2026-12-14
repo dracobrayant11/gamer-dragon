@@ -56,7 +56,7 @@ test('markup and scripts only reference existing message keys', () => {
     }
   }
   for (const key of ['healthFresh', 'healthStale', 'healthDegraded', 'healthOffline',
-    'healthAuth', 'healthError', 'healthUnknown']) {
+    'healthAuth', 'healthError', 'healthUnknown', 'healthPermission']) {
     assert.ok(known.has(key));
   }
 });

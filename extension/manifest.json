@@ -21,17 +21,19 @@
       "128": "icons/icon-128.png"
     }
   },
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "permissions"],
   "host_permissions": [
+    "https://www.epicgames.com/*",
+    "https://store.steampowered.com/*",
+    "https://embed.gog.com/*"
+  ],
+  "optional_host_permissions": [
     "https://account-public-service-prod03.ol.epicgames.com/*",
     "https://accounts.epicgames.com/*",
     "https://library-service.live.use1a.on.epicgames.com/*",
     "https://catalog-public-service-prod06.ol.epicgames.com/*",
-    "https://www.epicgames.com/*",
     "https://api.steampowered.com/*",
-    "https://store.steampowered.com/*",
     "https://auth.gog.com/*",
-    "https://embed.gog.com/*",
     "https://api.gog.com/*",
     "https://catalog.gamepass.com/*",
     "https://displaycatalog.mp.microsoft.com/*",

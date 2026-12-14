@@ -15,7 +15,15 @@ function loadActivity() {
   return context.GameLedgerActivity;
 }
 
-function loadBackground(seed, adapters, healthModule) {
+function loadPermissions(granted = true) {
+  const context = {
+    chrome: { permissions: { contains: async () => granted, request: async () => granted } }
+  };
+  vm.runInNewContext(fs.readFileSync('extension/lib/permissions.js', 'utf8'), context);
+  return context.GameLedgerPermissions;
+}
+
+function loadBackground(seed, adapters, healthModule, permissionsModule) {
   const store = { ...seed };
   const listeners = [];
   const chrome = {
@@ -49,6 +57,7 @@ function loadBackground(seed, adapters, healthModule) {
     GameLedgerNormalize: { matches: (a, b) => a === b, norm: (a) => a, canonical: (a) => a, similarity: () => 0 },
     GameLedgerHealth: healthModule,
     GameLedgerActivity: loadActivity(),
+    GameLedgerPermissions: permissionsModule || loadPermissions(true),
     GameLedgerEpic: adapters.epic,
     GameLedgerSteam: adapters.steam,
     GameLedgerGog: adapters.gog,
@@ -126,6 +135,8 @@ test('manifest wiring loads the health helper in both browsers', () => {
   const firefox = JSON.parse(fs.readFileSync('extension/manifest.firefox.json', 'utf8'));
   assert.ok(firefox.background.scripts.includes('lib/health.js'));
   assert.ok(firefox.background.scripts.includes('lib/activity.js'));
+  assert.ok(firefox.background.scripts.includes('lib/permissions.js'));
+  assert.ok(fs.readFileSync('extension/popup.html', 'utf8').includes('<script src="lib/permissions.js"></script>'));
   assert.equal(firefox.background.scripts.at(-1), 'background.js');
   assert.equal(chrome.background.service_worker, 'background.js');
   assert.ok(fs.readFileSync('extension/background.js', 'utf8').includes("'lib/health.js'"));
@@ -187,4 +198,31 @@ test('report is previewed from scrubbed activity and opens a bounded GitHub issu
   assert.ok(codes.includes('sync_started'));
   assert.ok(codes.includes('sync_failed'));
   assert.ok(codes.includes('store_error'));
+});
+
+test('missing optional permission marks health permission_required without calling adapters', async () => {
+  const Health = loadHealth();
+  let blockedCalled = false;
+  const adapters = {
+    epic: {
+      refresh: () => { blockedCalled = true; throw new Error('should not run'); },
+      fetchOrderHistoryTitles: () => { blockedCalled = true; throw new Error('should not run'); }
+    },
+    steam: { fetchSessionLibrary: async () => [] },
+    gog: { fetchSessionLibrary: async () => [] },
+    gamepass: { fetchTitles: () => { blockedCalled = true; throw new Error('should not run'); } },
+    xbox: {}
+  };
+  const { store, send } = loadBackground(
+    { epicSession: { refreshToken: 'original' }, settings: { hasGamePass: true } },
+    adapters, Health, loadPermissions(false)
+  );
+
+  const response = await send({ type: 'SYNC' });
+  assert.equal(response.ok, true);
+  assert.equal(blockedCalled, false);
+  assert.equal(Health.level(store.health.epic, Date.now()), 'permission_required');
+  assert.equal(Health.level(store.health.gamepass, Date.now()), 'permission_required');
+  const state = await send({ type: 'STATE' });
+  assert.equal(state.health.epic, 'permission_required');
 });

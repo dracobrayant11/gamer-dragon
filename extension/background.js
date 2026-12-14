@@ -1,5 +1,5 @@
 if (typeof importScripts === 'function' && !globalThis.GameLedgerEpic) {
-  importScripts('lib/normalize.js', 'lib/health.js', 'lib/activity.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
+  importScripts('lib/normalize.js', 'lib/health.js', 'lib/activity.js', 'lib/permissions.js', 'lib/epic.js', 'lib/steam.js', 'lib/gog.js', 'lib/gamepass.js', 'lib/xbox.js');
 }
 
 var Epic = globalThis.GameLedgerEpic;
@@ -10,6 +10,7 @@ var Xbox = globalThis.GameLedgerXbox;
 var Norm = globalThis.GameLedgerNormalize;
 var Health = globalThis.GameLedgerHealth;
 var Activity = globalThis.GameLedgerActivity;
+var Permissions = globalThis.GameLedgerPermissions;
 
 var HEALTH_KEYS = ['epic', 'steam', 'gog', 'xbox', 'gamepass'];
 
@@ -110,9 +111,15 @@ async function doSync() {
       httpStatus: result.error && result.error.status
     }, stamp);
   }
+  async function allowed(store) {
+    if (await Permissions.contains(store)) return true;
+    mark(store, { ok: false, category: 'permission' });
+    warnings.push(store + ': permiso requerido');
+    return false;
+  }
   activity = Activity.append(activity, { code: 'sync_started', source: 'sync', outcome: 'start' }, stamp);
 
-  if (s.epicSession) {
+  if (s.epicSession && await allowed('epic')) {
     try {
       var epicSession = await Epic.refresh(s.epicSession.refreshToken);
       changes.epicSession = epicSession;
@@ -160,20 +167,22 @@ async function doSync() {
 
   // GOG modo simple: sesión web. Con OAuth guardado, se prefiere el token.
   if (s.gogSession) {
-    try {
-      var gogSession = await Gog.refresh(s.gogSession.refreshToken);
-      changes.gogSession = gogSession;
-      // GOG rota el refresh token: guardarlo antes de pedir la biblioteca
-      // evita que un 503 nos deje desconectados para siempre.
-      await storageSet({ gogSession: gogSession });
-      var gogEntries = await Gog.fetchLibrary(gogSession);
-      changes.gogLibrary = gogEntries;
-      changes.gogSyncedAt = now();
-      counts.gog = gogEntries.length;
-      mark('gog', { ok: true });
-    } catch (error) {
-      mark('gog', { ok: false, error: error });
-      warnings.push('GOG: ' + messageOf(error));
+    if (await allowed('gog')) {
+      try {
+        var gogSession = await Gog.refresh(s.gogSession.refreshToken);
+        changes.gogSession = gogSession;
+        // GOG rota el refresh token: guardarlo antes de pedir la biblioteca
+        // evita que un 503 nos deje desconectados para siempre.
+        await storageSet({ gogSession: gogSession });
+        var gogEntries = await Gog.fetchLibrary(gogSession);
+        changes.gogLibrary = gogEntries;
+        changes.gogSyncedAt = now();
+        counts.gog = gogEntries.length;
+        mark('gog', { ok: true });
+      } catch (error) {
+        mark('gog', { ok: false, error: error });
+        warnings.push('GOG: ' + messageOf(error));
+      }
     }
   } else {
     try {
@@ -188,7 +197,7 @@ async function doSync() {
     }
   }
 
-  if (s.xboxAuth && s.xboxAuth.kind === 'token') {
+  if (s.xboxAuth && s.xboxAuth.kind === 'token' && await allowed('xbox')) {
     try {
       var xboxEntries = await Xbox.fetchCollection();
       changes.xboxLibrary = xboxEntries;
@@ -201,7 +210,7 @@ async function doSync() {
     }
   }
 
-  if (settings.hasGamePass) {
+  if (settings.hasGamePass && await allowed('gamepass')) {
     try {
       var titles = await GamePass.fetchTitles({
         market: settings.market || 'US',
@@ -439,8 +448,10 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
           // Consulta always-on: detecta cambio de cuenta y evita carteles
           // heredados de otra sesión. El resultado se cachea 60 s.
           stored.steamVerifiedOwned = false;
-          try { stored.steamVerifiedOwned = (await Steam.isOwned(appId)) === true; }
-          catch (error) { stored.steamVerifiedOwned = false; }
+          if (await Permissions.contains('steam')) {
+            try { stored.steamVerifiedOwned = (await Steam.isOwned(appId)) === true; }
+            catch (error) { stored.steamVerifiedOwned = false; }
+          }
         } else if ((stored.steamOwnedIds || []).length && message.title) {
           stored.steamTitleMatch = null;
           stored.steamVerifiedOwned = false;

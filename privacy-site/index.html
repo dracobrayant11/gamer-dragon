@@ -41,7 +41,7 @@
 <p>No hay analítica, pixels de seguimiento, publicidad ni SDKs de monetización. No se venden ni comparten datos.</p>
 
 <h2>Permisos</h2>
-<p><code>storage</code> y <code>alarms</code>, más host permissions específicas de Epic, Steam, GOG, Microsoft y Xbox. No se pide acceso global a todos los sitios.</p>
+<p><code>storage</code> (tokens, bibliotecas y registro acotado de actividad), <code>alarms</code> y <code>permissions</code>, más host permissions específicas para inyectar los carteles. Las APIs de Epic, Steam, GOG, Microsoft y Game Pass son <strong>opcionales</strong>: se piden al conectar esa tienda o antes de sincronizar, y podés revocarlas cuando quieras. Si no están concedidas, esa tienda se marca como <code>permiso requerido</code> y no se intenta la llamada. No se pide acceso global a todos los sitios.</p>
 
 <h2>Contacto</h2>
 <p>Usar el correo de soporte indicado en el listing de la extensión.</p>

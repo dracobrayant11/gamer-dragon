@@ -78,7 +78,7 @@ La extensión usa mensajes nativos del navegador con `default_locale: "es"` e in
 
 El popup incluye un botón **Reportar problema**. Genera una vista previa con metadatos fijos (versión, fecha, cantidad de eventos y hasta 20 eventos recientes) y abre un issue de GitHub recién cuando el usuario lo confirma. El registro interno se limita a 40 eventos con códigos fijos, fecha, tienda, resultado y categoría de error; nunca incluye títulos, tokens, códigos OAuth, URLs de retorno, identificadores de cuenta ni mensajes de error originales. No hay envío automático ni analítica.
 
-Publicación: Chrome Web Store tiene fee único de US$5 y cuentas nuevas con 2 slots; AMO es gratis pero revisa el código; Brave usa el store de Chrome. Pedimos `host_permissions` específicas, nunca `<all_urls>`.
+Publicación: Chrome Web Store tiene fee único de US$5 y cuentas nuevas con 2 slots; AMO es gratis pero revisa el código; Brave usa el store de Chrome. Pedimos `host_permissions` específicas para inyectar los carteles, nunca `<all_urls>`. Las APIs de Epic, Steam, GOG, Microsoft y Game Pass están en `optional_host_permissions`: se solicitan con un clic del usuario al conectar cada tienda o antes de sincronizar, y se pueden revocar desde el navegador. Si falta un permiso, esa tienda se marca `permiso requerido` y se conservan los datos verificados anteriores.
 
 ## Donaciones (opcional)
 

@@ -45,6 +45,7 @@
   "healthAuth": { "message": "再接続" },
   "healthError": { "message": "エラー" },
   "healthUnknown": { "message": "未確認" },
+  "healthPermission": { "message": "権限が必要" },
   "badgeOwned": { "message": "$1 で所有済み" },
   "badgeGamePass": { "message": "GAME PASS に含まれる" },
   "typeGame": { "message": "ゲーム" },

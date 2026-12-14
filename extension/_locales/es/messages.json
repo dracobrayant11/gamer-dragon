@@ -45,6 +45,7 @@
   "healthAuth": { "message": "reconectá" },
   "healthError": { "message": "con error" },
   "healthUnknown": { "message": "sin verificar" },
+  "healthPermission": { "message": "permiso requerido" },
   "badgeOwned": { "message": "ES TUYO EN $1" },
   "badgeGamePass": { "message": "LO TIENES EN GAME PASS" },
   "typeGame": { "message": "Juego" },

@@ -3,6 +3,17 @@ function send(message) {
 }
 
 var t = (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t) || function (key, fallback) { return fallback || key; };
+var Permissions = globalThis.GameLedgerPermissions || {
+  request: async function () { return true; },
+  contains: async function () { return true; }
+};
+
+async function ensureSyncPermissions(state) {
+  if (state.epic && state.epic.connected) await Permissions.request('epic');
+  if (state.gog && state.gog.connected) await Permissions.request('gog');
+  if (state.xbox && state.xbox.connected) await Permissions.request('xbox');
+  if (state.gamepass && state.gamepass.enabled) await Permissions.request('gamepass');
+}
 
 function applyStaticI18n() {
   if (chrome.i18n && chrome.i18n.getUILanguage) document.documentElement.lang = chrome.i18n.getUILanguage();
@@ -32,6 +43,7 @@ var HEALTH_LABEL = {
   fresh: ['healthFresh', 'actualizado'], stale: ['healthStale', 'desactualizado'],
   degraded: ['healthDegraded', 'datos alternativos'], offline: ['healthOffline', 'sin conexión'],
   auth_required: ['healthAuth', 'reconectá'], error: ['healthError', 'con error'],
+  permission_required: ['healthPermission', 'permiso requerido'],
   unknown: ['healthUnknown', 'sin verificar']
 };
 
@@ -92,6 +104,7 @@ async function syncIfGamePass() {
 }
 
 document.getElementById('connect').addEventListener('click', async function () {
+  await Permissions.request('epic');
   var response = await send({ type: 'LOGIN_URL' });
   chrome.tabs.create({ url: response.url });
 });
@@ -99,12 +112,14 @@ document.getElementById('epic-account').addEventListener('click', function () {
   chrome.tabs.create({ url: 'https://accounts.epicgames.com/account/transactions/purchases' });
 });
 document.getElementById('gog-connect').addEventListener('click', async function () {
+  await Permissions.request('gog');
   var response = await send({ type: 'GOG_LOGIN_URL' });
   chrome.tabs.create({ url: response.url });
 });
 var xboxTimer = null;
 
 document.getElementById('xbox-connect').addEventListener('click', async function () {
+  await Permissions.request('xbox');
   var response = await send({ type: 'XBOX_START' });
   var codeEl = document.getElementById('xbox-code');
   if (!response || !response.ok || !response.data) {
@@ -136,11 +151,13 @@ document.getElementById('xbox-disconnect').addEventListener('click', async funct
 });
 
 document.getElementById('open-steam').addEventListener('click', async function () {
+  await Permissions.request('steam');
   var response = await send({ type: 'OPEN_STEAM' });
   chrome.tabs.create({ url: response.url });
 });
 
 document.getElementById('sync').addEventListener('click', async function () {
+  await ensureSyncPermissions(await send({ type: 'STATE' }));
   statusEl.textContent = t('syncing', 'Sincronizando…');
   var response = await send({ type: 'SYNC' });
   if (!response || !response.ok) {
@@ -163,6 +180,7 @@ document.getElementById('sync').addEventListener('click', async function () {
 });
 
 gpEl.addEventListener('change', async function () {
+  if (gpEl.checked) await Permissions.request('gamepass');
   await send({ type: 'SETTINGS', values: { hasGamePass: gpEl.checked } });
   await syncIfGamePass();
 });

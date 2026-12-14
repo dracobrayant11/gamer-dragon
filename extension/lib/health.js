@@ -19,6 +19,7 @@
   function level(record, now) {
     if (!record || (!record.lastAttemptAt && !record.lastSuccessAt)) return 'unknown';
     var current = typeof now === 'number' ? now : Date.now();
+    if (record.lastCategory === 'permission' && record.consecutiveFailures > 0) return 'permission_required';
     if (record.lastCategory === 'auth' && record.consecutiveFailures > 0) return 'auth_required';
     if (record.lastCategory === 'fallback' && record.lastSuccessAt) return 'degraded';
     if (record.consecutiveFailures >= NETWORK_RETRY_BUDGET && record.lastCategory === 'network') return 'offline';
