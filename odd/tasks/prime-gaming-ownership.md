@@ -13,8 +13,8 @@ S5. Preserve MPL-2.0, readable no-build JavaScript, version 0.2.6, strict title 
 ## Tasks
 
 P1 | S1-S3,S5 | parent inline | done | Add `extension/lib/prime.js` with CSRF extraction, Luna GraphQL parsing, strict direct-entitlement filtering, scoped DNR Origin rewrite and tests. Risk: item 2 (session-based access). Commit: daf42ec + 2de66e9 (parser PASS; verifier found an errors-with-partial-data gap, fixed and rechecked PASS; verifier found a wrong `urlFilters` DNR condition, fixed and rechecked PASS).
-P2 | S1-S4 | parent inline | done | Integrate Prime into background state, sync, health, activity, permissions, optional Luna host and scoped Origin rewrite; preserve last-known-good data. Risk: item 2 (session/permissions). Commit: pending (54/54 tests, typecheck; verifier PASS after DNR correction).
-P3 | S1,S2,S5 | parent inline | done | Add popup control, four-locale strings, README/privacy/listing docs and integration tests. Risk: none. Commit: pending (56/56 tests, typecheck).
+P2 | S1-S4 | parent inline | done | Integrate Prime into background state, sync, health, activity, permissions, optional Luna host and scoped Origin rewrite; preserve last-known-good data. Risk: item 2 (session/permissions). Commit: a314b48 (54/54 tests, typecheck; verifier PASS after DNR correction).
+P3 | S1,S2,S5 | parent inline | done | Add popup control, four-locale strings, README/privacy/listing docs and integration tests. Risk: none. Commit: 6ad60ab (56/56 tests, typecheck).
 P4 | S1-S5 | parent inline | done | Run final suite, independent verification and native assessment; close with evidence and limitations. Risk: none. Commit: 6ad60ab (56/56 tests, typecheck, git diff --check; assess medium/not due; no publishing).
 
 ## Log
