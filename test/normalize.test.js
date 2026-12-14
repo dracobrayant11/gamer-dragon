@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+
+const source = fs.readFileSync(path.resolve('extension/lib/normalize.js'), 'utf8');
+const context = {};
+vm.runInNewContext(source, context);
+const normalize = context.GameLedgerNormalize;
+
+test('canonical matching preserves ownership across accents and editions', () => {
+  assert.equal(normalize.matches('Café Ultimate Edition', 'Cafe'), true);
+  assert.equal(normalize.matches('Hades: Definitive Edition', 'Hades'), true);
+  assert.equal(normalize.matches('Game 2024 Windows', 'Game'), true);
+});
+
+test('canonical matching never infers ownership from a sequel or similar title', () => {
+  assert.equal(normalize.matches('Hades II', 'Hades'), false);
+  assert.equal(normalize.matches('Modern Warfare III', 'Modern Warfare II'), false);
+  assert.equal(normalize.matches('Assassin\'s Creed Odyssey', 'Assassin\'s Creed Origins'), false);
+  assert.equal(normalize.matches('', ''), false);
+  assert.equal(normalize.matches(null, null), false);
+  assert.equal(normalize.matches('Game 2', 'Game'), false);
+});
+
+test('similarity remains diagnostic and does not change strict matches', () => {
+  assert.ok(normalize.similarity('Hades II', 'Hades') > 0);
+  assert.equal(normalize.matches('Hades II', 'Hades'), false);
+});

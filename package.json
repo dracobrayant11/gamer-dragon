@@ -8,6 +8,7 @@
     "login": "node src/index.ts login",
     "sync": "node src/index.ts sync",
     "inspect": "node src/index.ts inspect",
+    "test": "node --test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

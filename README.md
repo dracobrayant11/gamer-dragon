@@ -25,6 +25,15 @@ npm run inspect "Hades"
 
 `npm run typecheck` necesita `npm install` (solo para `tsc --noEmit`; no es obligatorio para ejecutar).
 
+## Pruebas y empaquetado
+
+```powershell
+npm test
+powershell -NoProfile -ExecutionPolicy Bypass -File ./package-extension.ps1
+```
+
+Las pruebas usan `node:test`, sin dependencias adicionales, y verifican normalización, manifests y empaquetado en copias temporales. Los ZIP de Chrome y Firefox incluyen `LICENSE` en la raíz y conservan el control que rechaza archivos de sesión o credenciales. El empaquetado real escribe en `releases/`; las pruebas no modifican esos archivos.
+
 ## Diseño
 
 - `src/epic/auth.ts`: intercambio de código/refresh en `account-public-service-prod03.ol.epicgames.com`. El client ID/secret son los públicos del launcher (tomados de legendary). Si Epic pide aceptar nuevos términos, el error incluye el `continuationUrl`.

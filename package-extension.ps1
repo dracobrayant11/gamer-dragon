@@ -35,6 +35,10 @@ function New-StoreZip {
             [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
                 $archive, $file.FullName, $relative, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
         }
+        # MPL-2.0 exige que el texto de licencia acompañe cada copia.
+        $license = Join-Path $root 'LICENSE'
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $archive, $license, 'LICENSE', [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
         # Firefox necesita que el manifest se llame manifest.json.
         if ($Firefox) {
             $firefoxManifest = Join-Path $extensionDir 'manifest.firefox.json'
