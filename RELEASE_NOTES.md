@@ -8,7 +8,7 @@
 - Nombre unificado: **Amazon Luna** en el estado, en Configuración y en los carteles (`ES TUYO EN AMAZON LUNA`).
 - Carteles también en `luna.amazon.com/claims/*`: marcan los títulos que ya están en las bibliotecas verificadas, con coincidencia canónica sobre el texto de la página.
 - Game Pass se limita a **PC** y **EA Play**; se quitó el catálogo de consola porque el cartel no distingue plataforma.
-- Corregido el match de títulos localizados: sufijos como *Remasterizado*, *Remasterizada* y *Edición Definitiva* ya no impiden reconocer un juego que está en otra biblioteca.
+- Normalización multilingüe de títulos: se ignoran descriptores de edición en español, portugués, francés, italiano y alemán (*Remasterizado*, *Edición Definitiva*, *Edição de Luxo*, etc.), artículos iniciales (*The* / *El* / *La*) y números romanos finales (`II` = `2`). La igualdad sigue siendo estricta: nunca se infiere propiedad de un título parecido.
 
 ## 0.2.7
 

@@ -3,6 +3,8 @@
   // sufijos de edición y año, los títulos son idénticos. Las secuelas y los
   // títulos parecidos (MW2 vs MW3, Odyssey vs Origins, Hades vs Hades II)
   // NO deben coincidir: darían un falso "ES TUYO".
+  // Descriptores de edición en varios idiomas. NO son parte del título:
+  // quitarlos es seguro. Nunca se quitan palabras del nombre del juego.
   var EDITION_MARKERS = [
     'voidheart edition',
     'definitive edition',
@@ -19,23 +21,25 @@
     'collector s edition',
     'standard edition',
     'remastered edition',
-    'remasterizado',
-    'remasterizada',
-    'remasterizados',
-    'remasterizadas',
-    'edicion definitiva',
-    'edicion de lujo',
-    'edicion coleccionista',
-    'edicion estandar',
-    'edicion completa',
-    'juego base',
-    'pase de temporada',
     'enhanced edition',
     'season pass',
-    'base game'
+    'base game',
+    // Español
+    'remasterizado', 'remasterizada', 'remasterizados', 'remasterizadas',
+    'edicion definitiva', 'edicion de lujo', 'edicion coleccionista',
+    'edicion estandar', 'edicion completa', 'juego base', 'pase de temporada',
+    // Portugués
+    'remasterizado', 'remasterizada', 'edicao definitiva', 'edicao de luxo',
+    'edicao colecionador', 'edicao padrao', 'jogo base', 'passe de temporada',
+    // Francés / italiano / alemán
+    'edition definitive', 'edition deluxe', 'edition collector', 'edition standard',
+    'jeu de base', 'remasterise', 'remasterisee', 'remasterizzato',
+    'edizione definitiva', 'deluxe edition'
   ];
-  var TRAILING_MARKER = /\s+(voidheart|edition|remastered|remasterizado|remasterizada|remasterizados|remasterizadas|goty)$/;
+  var TRAILING_MARKER = /\s+(voidheart|edition|remastered|remasterizado|remasterizada|remasterizados|remasterizadas|remasterise|remasterisee|remasterizzato|goty)$/;
   var TRAILING_PLATFORM = /\s+(xbox|pc game pass|game pass|xbox pc|windows|pc|console)$/;
+  var LEADING_ARTICLE = /^(the|el|la|los|las|le|les|der|die|das|o|a|os|as)\s+/;
+  var ROMAN = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10' };
 
   function norm(title) {
     return String(title || '')
@@ -43,9 +47,15 @@
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/\s+starring\s+.*$/, '')
+      // Poseídos: "Marvel's" y el slug "marvels" son el mismo título.
+      .replace(/([a-z])['’]([a-z])/g, '$1$2')
       .replace(/[^a-z0-9]+/g, ' ')
       .trim()
-      .replace(/\s+(pc|windows|windows pc|console)$/, '');
+      .replace(/\s+(pc|windows|windows pc|console)$/, '')
+      .replace(LEADING_ARTICLE, '')
+      .replace(/\s+(ii|iii|iv|v|vi|vii|viii|ix|x)$/, function (match, token) {
+        return ' ' + ROMAN[token];
+      });
   }
 
   function escapeRegExp(value) {
