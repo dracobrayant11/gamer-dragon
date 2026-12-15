@@ -70,5 +70,23 @@
     return null;
   }
 
-  root.GameLedgerSteam = { fetchSessionLibrary, fetchLibrary, isOwned, ownsByTitle };
+  // appdetails sólo acepta un appid por llamada: se usa para hidratar el
+  // título de los juegos recién comprados detectados en la sincronización.
+  async function titleForAppId(appId) {
+    if (!appId) return null;
+    try {
+      var url = new URL('https://store.steampowered.com/api/appdetails/');
+      url.searchParams.set('appids', String(appId));
+      url.searchParams.set('cc', 'us');
+      url.searchParams.set('l', 'english');
+      var response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+      if (!response.ok) return null;
+      var data = await response.json();
+      var entry = data[String(appId)] || data[appId];
+      if (!entry || !entry.success || !entry.data) return null;
+      return entry.data.name || null;
+    } catch (error) { return null; }
+  }
+
+  root.GameLedgerSteam = { fetchSessionLibrary, fetchLibrary, isOwned, ownsByTitle, titleForAppId };
 })(globalThis);

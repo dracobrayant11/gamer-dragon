@@ -99,6 +99,25 @@ async function syncAll() {
   }
 }
 
+// La sincronización es la función principal, no una mejora opcional: se
+// dispara al abrir una ficha o al iniciar el navegador, no sólo cada 24 h.
+// El throttle evita repetir llamadas si todas las fuentes fallan.
+var STALE_MS = 15 * 60 * 1000;
+
+async function syncIfStale(force) {
+  var s = await storageGet(null);
+  var nowMs = Date.now();
+  var lastSuccess = Date.parse(s.lastSync || '') || 0;
+  var lastAttempt = Number(s.autoSyncAttemptAt) || 0;
+  if (!force && (nowMs - lastSuccess < STALE_MS || nowMs - lastAttempt < STALE_MS)) {
+    return { synced: false, reason: 'fresh' };
+  }
+  if (syncing) return { synced: false, reason: 'busy' };
+  await storageSet({ autoSyncAttemptAt: nowMs });
+  var result = await syncAll();
+  return { synced: !!(result && result.ok), reason: result && result.error ? 'error' : 'done' };
+}
+
 async function doSync() {
   var s = await storageGet(null);
   var changes = {};
@@ -163,11 +182,31 @@ async function doSync() {
 
   // Steam modo simple: sesión web, sin API key.
   try {
-    var ids = await Steam.fetchSessionLibrary();
+    var ids = (await Steam.fetchSessionLibrary()).map(String);
     changes.steamOwnedIds = ids;
     changes.steamSyncedAt = now();
     counts.steam = ids.length;
     mark('steam', { ok: true });
+
+    // Sincronizar debe actualizar EL LISTADO, no sólo los IDs. Los juegos
+    // recién comprados se hidratan primero; los pendientes se completan en
+    // syncs sucesivos sin descartar los títulos ya verificados.
+    if (Steam.titleForAppId) {
+      var library = (s.steamLibrary || []).slice();
+      var titled = library.map(function (entry) { return String(entry.appId || ''); });
+      var previous = (s.steamOwnedIds || []).map(String);
+      var pending = ids.filter(function (id) { return titled.indexOf(id) < 0; });
+      var priority = function (id) { return previous.indexOf(id) >= 0 ? 1 : 0; };
+      pending.sort(function (a, b) { return priority(a) - priority(b); });
+      var hydrated = 0;
+      for (var h = 0; h < pending.length && hydrated < 25; h++) {
+        var name = await Steam.titleForAppId(pending[h]);
+        if (!name) continue;
+        library.push({ title: name, appId: pending[h] });
+        hydrated++;
+      }
+      if (hydrated) changes.steamLibrary = library;
+    }
   } catch (error) {
     mark('steam', { ok: false, error: error });
     warnings.push('Steam: ' + messageOf(error));
@@ -442,6 +481,7 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
       case 'GOG_LOGIN_URL': return { url: Gog.loginUrl() };
       case 'OPEN_STEAM': return { url: 'https://store.steampowered.com/' };
       case 'SYNC': return await syncAll();
+      case 'SYNC_IF_STALE': return await syncIfStale(false);
       case 'STATE': return await getState();
       case 'REPORT': {
         var storedReport = await storageGet(null);
@@ -556,6 +596,12 @@ if (chrome.alarms) {
         chrome.alarms.clear('xbox-poll');
       });
     }
+  });
+}
+
+if (chrome.runtime.onStartup) {
+  chrome.runtime.onStartup.addListener(function () {
+    syncIfStale(false).catch(function () {});
   });
 }
 

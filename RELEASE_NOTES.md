@@ -8,6 +8,7 @@
 - Nombre unificado: **Amazon Luna** en el estado, en Configuración y en los carteles (`ES TUYO EN AMAZON LUNA`).
 - Carteles también en `luna.amazon.com/claims/*`: marcan los títulos que ya están en las bibliotecas verificadas, con coincidencia canónica sobre el texto de la página.
 - Game Pass se limita a **PC** y **EA Play**; se quitó el catálogo de consola porque el cartel no distingue plataforma.
+- **Sincronización automática real**: al abrir una ficha o al iniciar el navegador se sincronizan los datos si tienen más de 15 minutos, con throttling para no repetir llamadas fallidas. **Sincronizar todo** ahora hidrata los títulos de Steam recién comprados (antes sólo guardaba IDs y el listado no se actualizaba); los pendientes se completan en sincronizaciones sucesivas sin descartar lo ya verificado.
 - Verificación de Steam en tiendas de terceros: se reutilizan los AppIDs ya sincronizados de la sesión actual en vez de depender de `appuserdetails`; el título resuelto se guarda para que aparezca también en el buscador del popup.
 - Normalización multilingüe de títulos: se ignoran descriptores de edición en español, portugués, francés, italiano y alemán (*Remasterizado*, *Edición Definitiva*, *Edição de Luxo*, etc.), artículos iniciales (*The* / *El* / *La*) y números romanos finales (`II` = `2`). La igualdad sigue siendo estricta: nunca se infiere propiedad de un título parecido.
 

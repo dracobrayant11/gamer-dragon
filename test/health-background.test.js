@@ -286,3 +286,39 @@ test('cross-store lookup reuses synced Steam IDs and caches the resolved title',
   assert.equal(seenIds.length > 0 && seenIds[0].indexOf('2124490') >= 0, true);
   assert.equal(store.steamLibrary.some((entry) => entry.title === 'Silent Hill 2'), true);
 });
+
+test('pressing sync hydrates newly purchased Steam titles into the game list', async () => {
+  const steam = {
+    fetchSessionLibrary: async () => ['111', '222'],
+    titleForAppId: async (id) => (id === '222' ? 'Silent Hill 2' : null)
+  };
+  const { store, send } = loadBackground(
+    {
+      steamOwnedIds: ['111'],
+      steamLibrary: [{ title: 'Hades', appId: '111' }],
+      settings: {}
+    },
+    { epic: {}, steam, gog: {}, gamepass: {}, xbox: {} },
+    loadHealth()
+  );
+
+  const result = await send({ type: 'SYNC' });
+  assert.equal(result.ok, true);
+  assert.equal(store.steamLibrary.some((entry) => entry.title === 'Silent Hill 2'), true);
+  assert.equal(store.steamLibrary.length, 2);
+});
+
+test('stale data triggers an automatic throttled sync on store pages', async () => {
+  const steam = { fetchSessionLibrary: async () => ['111'] };
+  const { store, send } = loadBackground(
+    { lastSync: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), settings: {} },
+    { epic: {}, steam, gog: {}, gamepass: {}, xbox: {} },
+    loadHealth()
+  );
+
+  const first = await send({ type: 'SYNC_IF_STALE' });
+  assert.equal(first.synced, true);
+  const second = await send({ type: 'SYNC_IF_STALE' });
+  assert.equal(second.synced, false);
+  assert.ok(store.autoSyncAttemptAt);
+});

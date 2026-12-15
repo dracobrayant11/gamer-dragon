@@ -189,6 +189,11 @@
     lastRunAt = Date.now();
     lastRunKey = key;
     busy = true;
+    // Sync automática: al abrir una ficha, si los datos están viejos, se
+    // actualizan solos. Si hubo cambios, se repite la consulta con datos frescos.
+    chrome.runtime.sendMessage({ type: 'SYNC_IF_STALE' }, function (response) {
+      if (response && response.synced) lastRunKey = '';
+    });
     chrome.runtime.sendMessage({ type: 'LOOKUP', title: title, appId: appId, alternateTitle: slugTitle() }, function (response) {
       busy = false;
       if (response && response.badges) render(response.badges);
