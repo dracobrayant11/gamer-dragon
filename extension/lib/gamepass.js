@@ -2,19 +2,20 @@
   // IDs públicos del catálogo de Game Pass (tomados de NikkelM/Game-Pass-API).
   var SIGLS = {
     pc: 'fdd9e2a7-0fee-49f6-ad69-4354098401ff',
-    console: 'f6f1f99f-9b49-4ccd-b3bf-4d9767a77f5e',
     eaPlay: 'b8900d09-a491-44cc-916e-32b5acae621b'
   };
-  var ALL = ['pc', 'console', 'eaPlay'];
+  // Alcance actual: sólo PC. El catálogo de consola se dejó fuera porque el
+  // badge no distingue plataforma y generaba confusión.
+  var ALL = ['pc', 'eaPlay'];
   var LANG_BY_MARKET = { AR: 'es-ar', ES: 'es-es', BR: 'pt-br' };
 
   function selectedPlatforms(value) {
     var selected;
     if (Array.isArray(value)) selected = value;
     else if (value === 'everything') selected = ALL;
-    // "Todos" = PC + consola. EA Play se elige explícitamente: no todos los
-    // planes de Game Pass lo incluyen y mostrarlo por defecto sería engañoso.
-    else if (value === 'all') selected = ['pc', 'console'];
+    // Valor heredado de versiones anteriores: antes incluía consola, ahora
+    // se reduce a PC para no mostrar un catálogo fuera del alcance actual.
+    else if (value === 'all') selected = ['pc'];
     else if (!value) selected = ['pc'];
     else selected = [value];
     selected = selected.filter(function (platform) { return !!SIGLS[platform]; });

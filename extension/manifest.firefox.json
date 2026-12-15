@@ -62,9 +62,10 @@
         "https://www.eneba.com/*",
         "https://apps.microsoft.com/detail/*",
         "https://www.xbox.com/*/games/store/*",
-        "https://xbox.com/*/games/store/*"
+        "https://xbox.com/*/games/store/*",
+        "https://luna.amazon.com/claims/*"
       ],
-      "js": ["lib/messages.js", "i18n.js", "content.js"],
+      "js": ["lib/messages.js", "i18n.js", "lib/normalize.js", "lib/luna-badges.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
     },

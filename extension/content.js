@@ -2,6 +2,8 @@
   var ID = 'gamer-dragon-badges';
   var busy = false;
   var lastBadges = null;
+  var Luna = globalThis.GameLedgerLunaBadges;
+  var onLuna = /luna\.amazon\.com/.test(location.hostname);
   var positionedBox = null;
   var positionedButton = null;
 
@@ -193,16 +195,58 @@
     });
   }
 
-  run();
+  async function runLuna() {
+    if (!Luna || busy) return;
+    busy = true;
+    try {
+      var keys = ['epicLibrary', 'steamLibrary', 'gogLibrary', 'xboxLibrary',
+        'primeLibrary', 'gamepassTitles', 'settings'];
+      var stored = await new Promise(function (resolve) {
+        chrome.storage.local.get(keys, resolve);
+      });
+      var map = Luna.collect({
+        epicLibrary: stored.epicLibrary,
+        steamLibrary: stored.steamLibrary,
+        gogLibrary: stored.gogLibrary,
+        xboxLibrary: stored.xboxLibrary,
+        primeLibrary: stored.primeLibrary,
+        gamepassTitles: stored.gamepassTitles,
+        settings: stored.settings
+      });
+      var nodes = document.querySelectorAll('h1,h2,h3,h4,a,[class*="title" i]');
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.getAttribute('data-gd-luna')) continue;
+        var entry = Luna.findMatch(map, node.textContent);
+        if (!entry) continue;
+        node.setAttribute('data-gd-luna', '1');
+        var box = document.createElement('span');
+        box.setAttribute('data-gd-luna-box', '1');
+        box.style.cssText = 'display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle';
+        Luna.badgesFor(entry).forEach(function (badge) { box.appendChild(badgeElement(badge)); });
+        if (node.parentNode) node.parentNode.insertBefore(box, node.nextSibling);
+      }
+    } catch (error) { /* sin datos verificados: no se inyecta nada */ }
+    busy = false;
+  }
+
   if (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.init) {
     globalThis.GamerDragonI18n.init().then(function () {
-      if (lastBadges) render(lastBadges);
+      if (onLuna) runLuna();
+      else if (lastBadges) render(lastBadges);
     });
   }
-  var initTimer = setInterval(function () {
+
+  if (onLuna) {
+    runLuna();
+    setInterval(runLuna, 2000);
+  } else {
     run();
-    if (lastRunKey) { clearInterval(initTimer); }
-  }, 1000);
+    var initTimer = setInterval(function () {
+      run();
+      if (lastRunKey) { clearInterval(initTimer); }
+    }, 1000);
+  }
   new MutationObserver(run).observe(document.documentElement, {
     childList: true, subtree: true, characterData: true
   });

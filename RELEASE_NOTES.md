@@ -6,6 +6,8 @@
 - Idiomas nuevos: **chino tradicional** y **coreano**. Total: 10 idiomas.
 - El popup ahora tiene dos pestañas: **Inicio** (estado, sincronización y buscador) y **Configuración** (sesiones, idioma, preferencias e informe de problemas). La versión sigue visible abajo en ambas.
 - Nombre unificado: **Amazon Luna** en el estado, en Configuración y en los carteles (`ES TUYO EN AMAZON LUNA`).
+- Carteles también en `luna.amazon.com/claims/*`: marcan los títulos que ya están en las bibliotecas verificadas, con coincidencia canónica sobre el texto de la página.
+- Game Pass se limita a **PC** y **EA Play**; se quitó el catálogo de consola porque el cartel no distingue plataforma.
 
 ## 0.2.7
 
