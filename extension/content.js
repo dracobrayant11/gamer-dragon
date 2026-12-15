@@ -1,6 +1,7 @@
 (function () {
   var ID = 'gamer-dragon-badges';
   var busy = false;
+  var lastBadges = null;
   var positionedBox = null;
   var positionedButton = null;
 
@@ -117,6 +118,7 @@
   }
 
   function render(badges) {
+    lastBadges = badges || null;
     var old = document.getElementById(ID);
     if (old) old.remove();
     positionedBox = null;
@@ -192,6 +194,11 @@
   }
 
   run();
+  if (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.init) {
+    globalThis.GamerDragonI18n.init().then(function () {
+      if (lastBadges) render(lastBadges);
+    });
+  }
   var initTimer = setInterval(function () {
     run();
     if (lastRunKey) { clearInterval(initTimer); }

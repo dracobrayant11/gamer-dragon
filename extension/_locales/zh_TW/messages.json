@@ -1,0 +1,203 @@
+{
+  "extensionName": {
+    "message": "Gamer Dragon — 你已經擁有了嗎？"
+  },
+  "extensionDescription": {
+    "message": "顯示你正在檢視的遊戲是否已在其他平台擁有，或是否包含在 Game Pass 中。"
+  },
+  "actionTitle": {
+    "message": "Gamer Dragon"
+  },
+  "popupTitle": {
+    "message": "Gamer Dragon"
+  },
+  "tagline": {
+    "message": "你已經擁有了嗎？"
+  },
+  "loading": {
+    "message": "載入中…"
+  },
+  "syncAll": {
+    "message": "全部同步"
+  },
+  "connectEpic": {
+    "message": "連線 Epic"
+  },
+  "epicAccount": {
+    "message": "Epic 帳戶"
+  },
+  "openSteam": {
+    "message": "開啟 Steam"
+  },
+  "connectGog": {
+    "message": "連線 GOG"
+  },
+  "connectXbox": {
+    "message": "連線 Xbox PC"
+  },
+  "disconnectXbox": {
+    "message": "中斷 Xbox 連線"
+  },
+  "steamGogHint": {
+    "message": "Steam 和 GOG：請在網頁上登入。Epic：連線一次即可。"
+  },
+  "gamePass": {
+    "message": "Game Pass"
+  },
+  "gamepassCatalog": {
+    "message": "Game Pass 目錄"
+  },
+  "region": {
+    "message": "地區"
+  },
+  "donate": {
+    "message": "贊助 ♥"
+  },
+  "supportTitle": {
+    "message": "幫你省下一次購買嗎？"
+  },
+  "supportHint": {
+    "message": "協助我們持續更新。永遠免費。"
+  },
+  "testPlaceholder": {
+    "message": "試試一個標題…"
+  },
+  "lookup": {
+    "message": "查詢"
+  },
+  "noMatches": {
+    "message": "沒有符合結果"
+  },
+  "finePrint": {
+    "message": "「已擁有」= 驗證過的資料 · Game Pass = 使用權，非所有權。"
+  },
+  "lastSync": {
+    "message": "上次同步："
+  },
+  "never": {
+    "message": "從未"
+  },
+  "games": {
+    "message": "$1 款遊戲"
+  },
+  "disconnected": {
+    "message": "未連線"
+  },
+  "notConnectedWeb": {
+    "message": "請在網頁上登入"
+  },
+  "disabled": {
+    "message": "已停用"
+  },
+  "syncing": {
+    "message": "同步中…"
+  },
+  "errorPrefix": {
+    "message": "錯誤："
+  },
+  "xboxConnected": {
+    "message": "Xbox 已連線 ✓"
+  },
+  "xboxDisconnected": {
+    "message": "Xbox 已中斷連線。"
+  },
+  "xboxCodePrefix": {
+    "message": "Xbox 代碼："
+  },
+  "xboxCodeHint": {
+    "message": " · 請在 Microsoft 分頁中核准。此彈出視窗僅進行驗證。"
+  },
+  "diagnosticsReport": {
+    "message": "回報問題"
+  },
+  "primeConnect": {
+    "message": "連線 Prime"
+  },
+  "primeHint": {
+    "message": "Amazon：請在 Luna 登入並連線一次。只顯示已驗證的所有權。"
+  },
+  "diagnosticsOpen": {
+    "message": "開啟含有診斷資訊的 GitHub"
+  },
+  "diagnosticsError": {
+    "message": "無法產生診斷資訊。"
+  },
+  "healthFresh": {
+    "message": "最新"
+  },
+  "healthStale": {
+    "message": "過期"
+  },
+  "healthDegraded": {
+    "message": "替代資料"
+  },
+  "healthOffline": {
+    "message": "離線"
+  },
+  "healthAuth": {
+    "message": "請重新連線"
+  },
+  "healthError": {
+    "message": "發生錯誤"
+  },
+  "healthUnknown": {
+    "message": "未驗證"
+  },
+  "healthPermission": {
+    "message": "需要權限"
+  },
+  "badgeOwned": {
+    "message": "已在 $1 擁有"
+  },
+  "badgeGamePass": {
+    "message": "包含在 GAME PASS"
+  },
+  "typeGame": {
+    "message": "遊戲"
+  },
+  "typeDlc": {
+    "message": "DLC"
+  },
+  "doneTitle": {
+    "message": "資料已載入 ✓"
+  },
+  "doneMessage": {
+    "message": "你可以關閉這個視窗，並返回 Gamer Dragon 彈出視窗。"
+  },
+  "doneFine": {
+    "message": "此代碼已直接在此瀏覽器中向商店兌換。"
+  },
+  "authExchanging": {
+    "message": "Gamer Dragon — 正在兌換代碼…"
+  },
+  "authDone": {
+    "message": "Gamer Dragon — 資料已載入，可關閉此分頁"
+  },
+  "authError": {
+    "message": "Gamer Dragon — 無法連線："
+  },
+  "authNoResponse": {
+    "message": "沒有回應"
+  },
+  "messageUnknown": {
+    "message": "未知"
+  },
+  "language": {
+    "message": "語言"
+  },
+  "browserLanguage": {
+    "message": "跟隨瀏覽器"
+  },
+  "tabMain": {
+    "message": "首頁"
+  },
+  "tabSettings": {
+    "message": "設定"
+  },
+  "sessionsTitle": {
+    "message": "帳戶連線"
+  },
+  "preferencesTitle": {
+    "message": "偏好設定"
+  }
+}

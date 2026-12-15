@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "__MSG_extensionDescription__",
   "default_locale": "es",
   "background": { "service_worker": "background.js" },
@@ -54,18 +54,18 @@
         "https://www.xbox.com/*/games/store/*",
         "https://xbox.com/*/games/store/*"
       ],
-      "js": ["i18n.js", "content.js"],
+      "js": ["lib/messages.js", "i18n.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://www.epicgames.com/id/api/redirect*"],
-      "js": ["i18n.js", "auth-capture.js"],
+      "js": ["lib/messages.js", "i18n.js", "auth-capture.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://embed.gog.com/on_login_success*"],
-      "js": ["i18n.js", "gog-capture.js"],
+      "js": ["lib/messages.js", "i18n.js", "gog-capture.js"],
       "run_at": "document_idle"
     }
   ]

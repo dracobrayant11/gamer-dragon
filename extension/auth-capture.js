@@ -1,7 +1,8 @@
 (function () {
   var captured = false;
-  var t = (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t) ||
-    function (key, fallback) { return fallback || key; };
+  var I18n = globalThis.GamerDragonI18n;
+  var t = (I18n && I18n.t) || function (key, fallback) { return fallback || key; };
+  if (I18n && I18n.init) I18n.init();
 
   function read() {
     if (captured) return;

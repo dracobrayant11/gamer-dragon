@@ -73,7 +73,7 @@ El popup muestra, junto a cada fuente, `actualizado`, `desactualizado`, `datos a
 
 ### Idiomas
 
-La extensión usa mensajes nativos del navegador con `default_locale: "es"` e incluye catálogos para **español, inglés, francés, alemán, portugués brasileño, portugués de Portugal, chino simplificado y japonés** (`_locales/{es,en,fr,de,pt_BR,pt_PT,zh_CN,ja}/messages.json`). El contexto sin `chrome.i18n` conserva textos de respaldo legibles en el código. Los catálogos tienen las mismas 61 claves y los mismos placeholders `$1`, y los carteles siguen distinguiendo propiedad de acceso por suscripción.
+La extensión usa mensajes nativos del navegador con `default_locale: "es"` e incluye catálogos para **español, inglés, francés, alemán, portugués brasileño, portugués de Portugal, chino simplificado, chino tradicional, japonés y coreano** (`_locales/{es,en,fr,de,pt_BR,pt_PT,zh_CN,zh_TW,ja,ko}/messages.json`). El popup tiene dos pestañas, **Inicio** y **Configuración**; en la segunda se conectan las sesiones y se elige el idioma con banderas. La preferencia se guarda en `chrome.storage.local` (`uiLocale`) y `lib/messages.js`, generado por `scripts/generate-messages.js`, la aplica también a los content scripts. Los catálogos tienen las mismas 67 claves y los mismos placeholders `$1`, y los carteles siguen distinguiendo propiedad de acceso por suscripción.
 
 ### Reportar problema
 

@@ -1,63 +1,203 @@
 {
-  "extensionName": { "message": "Gamer Dragon — Já tem?" },
-  "extensionDescription": { "message": "Mostra se o jogo que você está vendo já é seu em outra plataforma ou está incluído no Game Pass." },
-  "actionTitle": { "message": "Gamer Dragon" },
-  "popupTitle": { "message": "Gamer Dragon" },
-  "tagline": { "message": "Já tem?" },
-  "loading": { "message": "Carregando…" },
-  "syncAll": { "message": "Sincronizar tudo" },
-  "connectEpic": { "message": "Conectar Epic" },
-  "epicAccount": { "message": "Conta Epic" },
-  "openSteam": { "message": "Abrir Steam" },
-  "connectGog": { "message": "Conectar GOG" },
-  "connectXbox": { "message": "Conectar Xbox PC" },
-  "disconnectXbox": { "message": "Desconectar Xbox" },
-  "steamGogHint": { "message": "Steam e GOG: entre com sua conta na web. Epic: conecte uma vez." },
-  "gamePass": { "message": "Game Pass" },
-  "gamepassCatalog": { "message": "Catálogo do Game Pass" },
-  "region": { "message": "Região" },
-  "donate": { "message": "Apoiar ♥" },
-  "supportTitle": { "message": "Economizou uma compra?" },
-  "supportHint": { "message": "Ajude a manter as atualizações. Sempre grátis." },
-  "testPlaceholder": { "message": "Testar um título…" },
-  "lookup": { "message": "Consultar" },
-  "noMatches": { "message": "Sem correspondências" },
-  "finePrint": { "message": "\"SEU\" = dado autenticado · Game Pass = acesso, não propriedade." },
-  "lastSync": { "message": "Última sincronização: " },
-  "never": { "message": "nunca" },
-  "games": { "message": "$1 jogos" },
-  "disconnected": { "message": "não conectado" },
-  "notConnectedWeb": { "message": "entre com sua conta na web" },
-  "disabled": { "message": "desativado" },
-  "syncing": { "message": "Sincronizando…" },
-  "errorPrefix": { "message": "Erro: " },
-  "xboxConnected": { "message": "Xbox conectado ✓" },
-  "xboxDisconnected": { "message": "Xbox desconectado." },
-  "xboxCodePrefix": { "message": "Código Xbox: " },
-  "xboxCodeHint": { "message": " · aprove na aba da Microsoft. Este popup apenas verifica." },
-  "diagnosticsReport": { "message": "Reportar problema" },
-  "primeConnect": { "message": "Conectar Prime" },
-  "primeHint": { "message": "Amazon: entre com sua conta no Luna e conecte uma vez. Mostramos apenas propriedade verificada." },
-  "diagnosticsOpen": { "message": "Abrir GitHub com o diagnóstico" },
-  "diagnosticsError": { "message": "Não foi possível gerar o diagnóstico." },
-  "healthFresh": { "message": "atualizado" },
-  "healthStale": { "message": "desatualizado" },
-  "healthDegraded": { "message": "dados alternativos" },
-  "healthOffline": { "message": "sem conexão" },
-  "healthAuth": { "message": "reconecte" },
-  "healthError": { "message": "com erro" },
-  "healthUnknown": { "message": "não verificado" },
-  "healthPermission": { "message": "permissão necessária" },
-  "badgeOwned": { "message": "SEU EM $1" },
-  "badgeGamePass": { "message": "INCLUÍDO NO GAME PASS" },
-  "typeGame": { "message": "Jogo" },
-  "typeDlc": { "message": "DLC" },
-  "doneTitle": { "message": "Dados carregados ✓" },
-  "doneMessage": { "message": "Você pode fechar esta janela e voltar ao popup do Gamer Dragon." },
-  "doneFine": { "message": "O código foi resgatado diretamente com a loja neste navegador." },
-  "authExchanging": { "message": "Gamer Dragon — resgatando código…" },
-  "authDone": { "message": "Gamer Dragon — dados carregados, você pode fechar esta aba" },
-  "authError": { "message": "Gamer Dragon — não foi possível conectar: " },
-  "authNoResponse": { "message": "sem resposta" },
-  "messageUnknown": { "message": "desconhecido" }
+  "extensionName": {
+    "message": "Gamer Dragon — Já tem?"
+  },
+  "extensionDescription": {
+    "message": "Mostra se o jogo que você está vendo já é seu em outra plataforma ou está incluído no Game Pass."
+  },
+  "actionTitle": {
+    "message": "Gamer Dragon"
+  },
+  "popupTitle": {
+    "message": "Gamer Dragon"
+  },
+  "tagline": {
+    "message": "Já tem?"
+  },
+  "loading": {
+    "message": "Carregando…"
+  },
+  "syncAll": {
+    "message": "Sincronizar tudo"
+  },
+  "connectEpic": {
+    "message": "Conectar Epic"
+  },
+  "epicAccount": {
+    "message": "Conta Epic"
+  },
+  "openSteam": {
+    "message": "Abrir Steam"
+  },
+  "connectGog": {
+    "message": "Conectar GOG"
+  },
+  "connectXbox": {
+    "message": "Conectar Xbox PC"
+  },
+  "disconnectXbox": {
+    "message": "Desconectar Xbox"
+  },
+  "steamGogHint": {
+    "message": "Steam e GOG: entre com sua conta na web. Epic: conecte uma vez."
+  },
+  "gamePass": {
+    "message": "Game Pass"
+  },
+  "gamepassCatalog": {
+    "message": "Catálogo do Game Pass"
+  },
+  "region": {
+    "message": "Região"
+  },
+  "donate": {
+    "message": "Apoiar ♥"
+  },
+  "supportTitle": {
+    "message": "Economizou uma compra?"
+  },
+  "supportHint": {
+    "message": "Ajude a manter as atualizações. Sempre grátis."
+  },
+  "testPlaceholder": {
+    "message": "Testar um título…"
+  },
+  "lookup": {
+    "message": "Consultar"
+  },
+  "noMatches": {
+    "message": "Sem correspondências"
+  },
+  "finePrint": {
+    "message": "\"SEU\" = dado autenticado · Game Pass = acesso, não propriedade."
+  },
+  "lastSync": {
+    "message": "Última sincronização: "
+  },
+  "never": {
+    "message": "nunca"
+  },
+  "games": {
+    "message": "$1 jogos"
+  },
+  "disconnected": {
+    "message": "não conectado"
+  },
+  "notConnectedWeb": {
+    "message": "entre com sua conta na web"
+  },
+  "disabled": {
+    "message": "desativado"
+  },
+  "syncing": {
+    "message": "Sincronizando…"
+  },
+  "errorPrefix": {
+    "message": "Erro: "
+  },
+  "xboxConnected": {
+    "message": "Xbox conectado ✓"
+  },
+  "xboxDisconnected": {
+    "message": "Xbox desconectado."
+  },
+  "xboxCodePrefix": {
+    "message": "Código Xbox: "
+  },
+  "xboxCodeHint": {
+    "message": " · aprove na aba da Microsoft. Este popup apenas verifica."
+  },
+  "diagnosticsReport": {
+    "message": "Reportar problema"
+  },
+  "primeConnect": {
+    "message": "Conectar Prime"
+  },
+  "primeHint": {
+    "message": "Amazon: entre com sua conta no Luna e conecte uma vez. Mostramos apenas propriedade verificada."
+  },
+  "diagnosticsOpen": {
+    "message": "Abrir GitHub com o diagnóstico"
+  },
+  "diagnosticsError": {
+    "message": "Não foi possível gerar o diagnóstico."
+  },
+  "healthFresh": {
+    "message": "atualizado"
+  },
+  "healthStale": {
+    "message": "desatualizado"
+  },
+  "healthDegraded": {
+    "message": "dados alternativos"
+  },
+  "healthOffline": {
+    "message": "sem conexão"
+  },
+  "healthAuth": {
+    "message": "reconecte"
+  },
+  "healthError": {
+    "message": "com erro"
+  },
+  "healthUnknown": {
+    "message": "não verificado"
+  },
+  "healthPermission": {
+    "message": "permissão necessária"
+  },
+  "badgeOwned": {
+    "message": "SEU EM $1"
+  },
+  "badgeGamePass": {
+    "message": "INCLUÍDO NO GAME PASS"
+  },
+  "typeGame": {
+    "message": "Jogo"
+  },
+  "typeDlc": {
+    "message": "DLC"
+  },
+  "doneTitle": {
+    "message": "Dados carregados ✓"
+  },
+  "doneMessage": {
+    "message": "Você pode fechar esta janela e voltar ao popup do Gamer Dragon."
+  },
+  "doneFine": {
+    "message": "O código foi resgatado diretamente com a loja neste navegador."
+  },
+  "authExchanging": {
+    "message": "Gamer Dragon — resgatando código…"
+  },
+  "authDone": {
+    "message": "Gamer Dragon — dados carregados, você pode fechar esta aba"
+  },
+  "authError": {
+    "message": "Gamer Dragon — não foi possível conectar: "
+  },
+  "authNoResponse": {
+    "message": "sem resposta"
+  },
+  "messageUnknown": {
+    "message": "desconhecido"
+  },
+  "language": {
+    "message": "Idioma"
+  },
+  "browserLanguage": {
+    "message": "Seguir o navegador"
+  },
+  "tabMain": {
+    "message": "Início"
+  },
+  "tabSettings": {
+    "message": "Configurações"
+  },
+  "sessionsTitle": {
+    "message": "Sessões"
+  },
+  "preferencesTitle": {
+    "message": "Preferências"
+  }
 }

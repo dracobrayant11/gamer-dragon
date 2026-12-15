@@ -1,0 +1,203 @@
+{
+  "extensionName": {
+    "message": "Gamer Dragon — 이미 가지고 있나요?"
+  },
+  "extensionDescription": {
+    "message": "보고 있는 게임이 다른 플랫폼에서 이미 소유한 게임인지, Game Pass에 포함되어 있는지 표시합니다."
+  },
+  "actionTitle": {
+    "message": "Gamer Dragon"
+  },
+  "popupTitle": {
+    "message": "Gamer Dragon"
+  },
+  "tagline": {
+    "message": "이미 가지고 있나요?"
+  },
+  "loading": {
+    "message": "불러오는 중…"
+  },
+  "syncAll": {
+    "message": "모두 동기화"
+  },
+  "connectEpic": {
+    "message": "Epic 연결"
+  },
+  "epicAccount": {
+    "message": "Epic 계정"
+  },
+  "openSteam": {
+    "message": "Steam 열기"
+  },
+  "connectGog": {
+    "message": "GOG 연결"
+  },
+  "connectXbox": {
+    "message": "Xbox PC 연결"
+  },
+  "disconnectXbox": {
+    "message": "Xbox 연결 해제"
+  },
+  "steamGogHint": {
+    "message": "Steam과 GOG는 웹에서 로그인하세요. Epic은 한 번만 연결하면 됩니다."
+  },
+  "gamePass": {
+    "message": "Game Pass"
+  },
+  "gamepassCatalog": {
+    "message": "Game Pass 카탈로그"
+  },
+  "region": {
+    "message": "지역"
+  },
+  "donate": {
+    "message": "후원 ♥"
+  },
+  "supportTitle": {
+    "message": "구매를 막아드렸나요?"
+  },
+  "supportHint": {
+    "message": "업데이트를 계속할 수 있도록 도와주세요. 항상 무료입니다."
+  },
+  "testPlaceholder": {
+    "message": "제목 입력…"
+  },
+  "lookup": {
+    "message": "조회"
+  },
+  "noMatches": {
+    "message": "일치하는 항목 없음"
+  },
+  "finePrint": {
+    "message": "\"보유\" = 인증된 데이터 · Game Pass = 이용 권한, 소유권 아님."
+  },
+  "lastSync": {
+    "message": "마지막 동기화: "
+  },
+  "never": {
+    "message": "없음"
+  },
+  "games": {
+    "message": "$1개 게임"
+  },
+  "disconnected": {
+    "message": "연결되지 않음"
+  },
+  "notConnectedWeb": {
+    "message": "웹에서 로그인하세요"
+  },
+  "disabled": {
+    "message": "비활성화됨"
+  },
+  "syncing": {
+    "message": "동기화 중…"
+  },
+  "errorPrefix": {
+    "message": "오류: "
+  },
+  "xboxConnected": {
+    "message": "Xbox 연결됨 ✓"
+  },
+  "xboxDisconnected": {
+    "message": "Xbox 연결이 해제되었습니다."
+  },
+  "xboxCodePrefix": {
+    "message": "Xbox 코드: "
+  },
+  "xboxCodeHint": {
+    "message": " · Microsoft 탭에서 승인하세요. 이 팝업은 확인만 합니다."
+  },
+  "diagnosticsReport": {
+    "message": "문제 신고"
+  },
+  "primeConnect": {
+    "message": "Prime 연결"
+  },
+  "primeHint": {
+    "message": "Amazon: Luna에 로그인한 뒤 한 번 연결하세요. 확인된 소유권만 표시합니다."
+  },
+  "diagnosticsOpen": {
+    "message": "진단 정보와 함께 GitHub 열기"
+  },
+  "diagnosticsError": {
+    "message": "진단 정보를 생성할 수 없습니다."
+  },
+  "healthFresh": {
+    "message": "최신"
+  },
+  "healthStale": {
+    "message": "오래됨"
+  },
+  "healthDegraded": {
+    "message": "대체 데이터"
+  },
+  "healthOffline": {
+    "message": "오프라인"
+  },
+  "healthAuth": {
+    "message": "다시 연결"
+  },
+  "healthError": {
+    "message": "오류"
+  },
+  "healthUnknown": {
+    "message": "확인되지 않음"
+  },
+  "healthPermission": {
+    "message": "권한 필요"
+  },
+  "badgeOwned": {
+    "message": "$1에서 보유 중"
+  },
+  "badgeGamePass": {
+    "message": "GAME PASS 포함"
+  },
+  "typeGame": {
+    "message": "게임"
+  },
+  "typeDlc": {
+    "message": "DLC"
+  },
+  "doneTitle": {
+    "message": "데이터를 불러왔습니다 ✓"
+  },
+  "doneMessage": {
+    "message": "이 창을 닫고 Gamer Dragon 팝업으로 돌아가면 됩니다."
+  },
+  "doneFine": {
+    "message": "이 코드는 이 브라우저에서 스토어와 직접 교환되었습니다."
+  },
+  "authExchanging": {
+    "message": "Gamer Dragon — 코드 교환 중…"
+  },
+  "authDone": {
+    "message": "Gamer Dragon — 데이터를 불러왔습니다. 이 탭을 닫아도 됩니다"
+  },
+  "authError": {
+    "message": "Gamer Dragon — 연결할 수 없습니다: "
+  },
+  "authNoResponse": {
+    "message": "응답 없음"
+  },
+  "messageUnknown": {
+    "message": "알 수 없음"
+  },
+  "language": {
+    "message": "언어"
+  },
+  "browserLanguage": {
+    "message": "브라우저 설정 따르기"
+  },
+  "tabMain": {
+    "message": "홈"
+  },
+  "tabSettings": {
+    "message": "설정"
+  },
+  "sessionsTitle": {
+    "message": "계정 연결"
+  },
+  "preferencesTitle": {
+    "message": "환경 설정"
+  }
+}

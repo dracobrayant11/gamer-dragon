@@ -2,7 +2,14 @@ function send(message) {
   return new Promise(function (resolve) { chrome.runtime.sendMessage(message, resolve); });
 }
 
-var t = (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t) || function (key, fallback) { return fallback || key; };
+var I18n = globalThis.GamerDragonI18n || {
+  t: function (key, fallback) { return fallback || key; },
+  init: function () { return Promise.resolve(); },
+  locale: function () { return 'es'; },
+  selectedLocale: function () { return ''; },
+  setLocale: function () { return ''; }
+};
+var t = I18n.t;
 var Permissions = globalThis.GameLedgerPermissions || {
   request: async function () { return true; },
   contains: async function () { return true; }
@@ -16,7 +23,9 @@ async function ensureSyncPermissions(state) {
 }
 
 function applyStaticI18n() {
-  if (chrome.i18n && chrome.i18n.getUILanguage) document.documentElement.lang = chrome.i18n.getUILanguage();
+  if (document.documentElement) {
+    document.documentElement.lang = String(I18n.locale ? I18n.locale() : 'es').replace('_', '-');
+  }
   if (!document.querySelectorAll) return;
   document.querySelectorAll('[data-i18n]').forEach(function (el) {
     el.textContent = t(el.getAttribute('data-i18n'), el.textContent);
@@ -28,7 +37,6 @@ function applyStaticI18n() {
     el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'), el.getAttribute('aria-label')));
   });
 }
-applyStaticI18n();
 
 var statusEl = document.getElementById('status');
 var gpEl = document.getElementById('gp');
@@ -37,6 +45,51 @@ var marketEl = document.getElementById('market');
 var resultEl = document.getElementById('result');
 var titleEl = document.getElementById('title');
 var suggestionsEl = document.getElementById('suggestions');
+var localePicker = document.getElementById('locale-picker');
+var localeToggle = document.getElementById('locale-toggle');
+var localeMenu = document.getElementById('locale-menu');
+var localeOptions = document.querySelectorAll
+  ? Array.prototype.slice.call(document.querySelectorAll('#locale-menu .locale-option'))
+  : [];
+
+function openLocaleMenu(open) {
+  if (localeMenu) localeMenu.hidden = !open;
+  if (localeToggle && localeToggle.setAttribute) {
+    localeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+}
+
+function setLocaleDisplay(value) {
+  var current = document.getElementById('locale-current');
+  if (!current || !current.replaceChildren) return;
+  var option = null;
+  for (var i = 0; i < localeOptions.length; i++) {
+    if ((localeOptions[i].getAttribute('data-locale') || '') === value) {
+      option = localeOptions[i];
+      break;
+    }
+  }
+  current.replaceChildren();
+  if (!option) return;
+  var icon = option.querySelector ? option.querySelector('.flag, .globe') : null;
+  if (icon && icon.cloneNode) current.appendChild(icon.cloneNode(true));
+  var labelNode = option.querySelector ? option.querySelector('span:last-child') : null;
+  var label = labelNode && labelNode.textContent
+    ? labelNode.textContent.trim()
+    : (option.textContent || '').trim();
+  current.appendChild(document.createTextNode(label));
+}
+
+function updateLocaleButtons() {
+  var selected = I18n.selectedLocale ? (I18n.selectedLocale() || '') : '';
+  localeOptions.forEach(function (option) {
+    if (option.classList) {
+      option.classList.toggle('active', (option.getAttribute('data-locale') || '') === selected);
+    }
+  });
+  setLocaleDisplay(selected);
+}
+
 var suggestTimer = null;
 var suggestQuery = '';
 var HEALTH_LABEL = {
@@ -297,4 +350,49 @@ if (versionEl && chrome.runtime.getManifest) {
   versionEl.textContent = 'v' + chrome.runtime.getManifest().version;
 }
 
-refresh();
+if (document.querySelectorAll) {
+  document.querySelectorAll('.tab').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var name = button.getAttribute('data-tab');
+      document.querySelectorAll('.tab').forEach(function (other) {
+        other.classList.toggle('active', other === button);
+      });
+      var main = document.getElementById('panel-main');
+      var settings = document.getElementById('panel-settings');
+      if (main) main.hidden = name !== 'main';
+      if (settings) settings.hidden = name !== 'settings';
+    });
+  });
+}
+
+if (localeToggle && localeToggle.addEventListener) {
+  localeToggle.addEventListener('click', function () {
+    openLocaleMenu(localeMenu ? !!localeMenu.hidden : false);
+  });
+}
+
+localeOptions.forEach(function (option) {
+  option.addEventListener('click', async function () {
+    I18n.setLocale(option.getAttribute('data-locale') || '');
+    openLocaleMenu(false);
+    applyStaticI18n();
+    updateLocaleButtons();
+    resultEl.replaceChildren();
+    suggestionsEl.replaceChildren();
+    await refresh();
+  });
+});
+
+if (document.addEventListener && localePicker && localePicker.contains) {
+  document.addEventListener('click', function (event) {
+    if (!localePicker.contains(event.target)) openLocaleMenu(false);
+  });
+}
+
+async function bootstrap() {
+  await I18n.init();
+  applyStaticI18n();
+  updateLocaleButtons();
+  await refresh();
+}
+bootstrap();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const locales = ['es', 'en', 'ja', 'zh_CN', 'pt_BR'];
+const locales = ['es', 'en', 'fr', 'de', 'pt_BR', 'pt_PT', 'zh_CN', 'zh_TW', 'ja', 'ko'];
 const catalogs = Object.fromEntries(locales.map((locale) => [
   locale,
   JSON.parse(fs.readFileSync(`extension/_locales/${locale}/messages.json`, 'utf8'))
@@ -11,7 +11,7 @@ const catalogs = Object.fromEntries(locales.map((locale) => [
 
 test('all locale catalogs have the same non-empty keys', () => {
   const expected = Object.keys(catalogs.es).sort();
-  assert.ok(expected.length >= 50);
+  assert.ok(expected.length >= 60);
   for (const locale of locales) {
     assert.deepEqual(Object.keys(catalogs[locale]).sort(), expected, locale);
     for (const key of expected) {
@@ -56,12 +56,13 @@ test('markup and scripts only reference existing message keys', () => {
     }
   }
   for (const key of ['healthFresh', 'healthStale', 'healthDegraded', 'healthOffline',
-    'healthAuth', 'healthError', 'healthUnknown', 'healthPermission']) {
-    assert.ok(known.has(key));
+    'healthAuth', 'healthError', 'healthUnknown', 'healthPermission',
+    'tabMain', 'tabSettings', 'language', 'browserLanguage', 'sessionsTitle', 'preferencesTitle']) {
+    assert.ok(known.has(key), key);
   }
 });
 
-test('manifests declare the default locale and load the i18n helper', () => {
+test('manifests declare the default locale and load both i18n scripts', () => {
   for (const file of ['extension/manifest.json', 'extension/manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.equal(manifest.default_locale, 'es');
@@ -70,10 +71,47 @@ test('manifests declare the default locale and load the i18n helper', () => {
     assert.equal(manifest.action.default_title, '__MSG_actionTitle__');
     for (const script of manifest.content_scripts) {
       assert.ok(script.js.includes('i18n.js'), file);
+      assert.ok(script.js.indexOf('lib/messages.js') < script.js.indexOf('i18n.js'), file);
     }
   }
-  assert.ok(fs.readFileSync('extension/popup.html', 'utf8').includes('<script src="i18n.js"></script>'));
-  assert.ok(fs.readFileSync('extension/done.html', 'utf8').includes('<script src="done.js"></script>'));
+  const popup = fs.readFileSync('extension/popup.html', 'utf8');
+  assert.ok(popup.includes('<script src="lib/messages.js"></script>'));
+  assert.ok(popup.indexOf('lib/messages.js') < popup.indexOf('i18n.js'));
+  assert.ok(fs.readFileSync('extension/done.html', 'utf8').includes('lib/messages.js'));
+});
+
+test('popup has two tabs and a visible flag per language', () => {
+  const html = fs.readFileSync('extension/popup.html', 'utf8');
+  assert.match(html, /id="tab-main"[^>]*data-tab="main"[^>]*data-i18n="tabMain"/);
+  assert.match(html, /id="tab-settings"[^>]*data-tab="settings"[^>]*data-i18n="tabSettings"/);
+  assert.match(html, /id="panel-settings"[^>]*hidden/);
+  assert.match(html, /id="locale-menu"/);
+  assert.match(html, /id="locale-toggle"/);
+  assert.ok(html.includes('<link rel="stylesheet" href="flags.css">'));
+  assert.ok(html.includes('<span class="globe">🌐</span>'));
+  for (const value of locales.concat([''])) {
+    assert.ok(html.includes(`data-locale="${value}"`), value);
+  }
+  for (const locale of locales) {
+    assert.ok(html.includes(`class="flag flag-${locale}"`), locale);
+  }
+  const css = fs.readFileSync('extension/flags.css', 'utf8');
+  for (const locale of locales) {
+    assert.match(css, new RegExp(`\\.flag-${locale}\\{background-image:url\\("data:image/svg\\+xml,`));
+  }
+});
+
+test('embedded dictionaries match the locale catalogs exactly', () => {
+  const context = {};
+  vm.runInNewContext(fs.readFileSync('extension/lib/messages.js', 'utf8'), context);
+  const embedded = context.GamerDragonMessages;
+  assert.deepEqual(Object.keys(embedded).sort(), locales.slice().sort());
+  for (const locale of locales) {
+    assert.deepEqual(Object.keys(embedded[locale]).sort(), Object.keys(catalogs[locale]).sort(), locale);
+    for (const key of Object.keys(catalogs[locale])) {
+      assert.equal(embedded[locale][key], catalogs[locale][key].message, `${locale}:${key}`);
+    }
+  }
 });
 
 test('i18n helper uses browser messages and falls back safely', () => {
@@ -84,4 +122,44 @@ test('i18n helper uses browser messages and falls back safely', () => {
   assert.equal(context.GamerDragonI18n.t('badgeOwned', 'fallback', ['Epic']), 'OWNED ON Epic');
   assert.equal(context.GamerDragonI18n.t('missing', 'fallback'), 'fallback');
   assert.equal(context.GamerDragonI18n.t('missing'), 'missing');
+});
+
+test('language selection overrides the browser locale and persists', async () => {
+  const stored = {};
+  const dictionaries = {
+    en: { badgeOwned: { message: 'OWNED ON $1' } },
+    es: { badgeOwned: { message: 'ES TUYO EN $1' } },
+    ko: { badgeOwned: { message: '$1에서 보유 중' } }
+  };
+  const context = {
+    Promise,
+    GamerDragonMessages: dictionaries,
+    chrome: {
+      i18n: {
+        getUILanguage: () => 'en-US',
+        getMessage: (key, subs) => key === 'badgeOwned' ? `OWNED ON ${subs[0]}` : ''
+      },
+      storage: {
+        local: {
+          get: (keys, callback) => callback({ uiLocale: stored.uiLocale || '' }),
+          set: (values) => Object.assign(stored, values)
+        }
+      }
+    }
+  };
+  vm.runInNewContext(fs.readFileSync('extension/i18n.js', 'utf8'), context);
+  const i18n = context.GamerDragonI18n;
+
+  assert.equal(i18n.locale(), 'en');
+  await i18n.init();
+  assert.equal(i18n.t('badgeOwned', 'fallback', ['Epic']), 'OWNED ON Epic');
+
+  assert.equal(i18n.setLocale('ko-KR'), 'ko');
+  assert.equal(stored.uiLocale, 'ko');
+  assert.equal(i18n.selectedLocale(), 'ko');
+  assert.equal(i18n.t('badgeOwned', 'fallback', ['EPIC']), 'EPIC에서 보유 중');
+
+  i18n.setLocale('');
+  assert.equal(i18n.locale(), 'en');
+  assert.equal(i18n.t('badgeOwned', 'fallback', ['Epic']), 'OWNED ON Epic');
 });

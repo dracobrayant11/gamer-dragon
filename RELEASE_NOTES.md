@@ -1,5 +1,11 @@
 # Notas de versión
 
+## 0.2.8
+
+- Selector de idioma dentro del popup, con bandera por idioma. La preferencia se guarda y afecta al popup, a los carteles de las tiendas y a las páginas de canje; si se elige «Según el navegador», vuelve al comportamiento anterior.
+- Idiomas nuevos: **chino tradicional** y **coreano**. Total: 10 idiomas.
+- El popup ahora tiene dos pestañas: **Inicio** (estado, sincronización y buscador) y **Configuración** (sesiones, idioma, preferencias e informe de problemas). La versión sigue visible abajo en ambas.
+
 ## 0.2.7
 
 - Origen adicional de propiedad: **Prime Gaming / Amazon Luna**, de lectura. `ES TUYO EN AMAZON` aparece sólo cuando Amazon reporta `isClaimed: true` e `isDirectEntitlement: true`; los reclamos para otras tiendas se cuentan como diagnóstico, nunca como propiedad. El host de Luna es opcional y se pide al conectar Prime.

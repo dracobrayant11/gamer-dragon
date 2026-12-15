@@ -1,63 +1,203 @@
 {
-  "extensionName": { "message": "Gamer Dragon — 你已经有了吗？" },
-  "extensionDescription": { "message": "显示你正在查看的游戏是否已在其他平台拥有，或是否包含在 Game Pass 中。" },
-  "actionTitle": { "message": "Gamer Dragon" },
-  "popupTitle": { "message": "Gamer Dragon" },
-  "tagline": { "message": "你已经有了吗？" },
-  "loading": { "message": "加载中…" },
-  "syncAll": { "message": "全部同步" },
-  "connectEpic": { "message": "连接 Epic" },
-  "epicAccount": { "message": "Epic 账户" },
-  "openSteam": { "message": "打开 Steam" },
-  "connectGog": { "message": "连接 GOG" },
-  "connectXbox": { "message": "连接 Xbox PC" },
-  "disconnectXbox": { "message": "断开 Xbox" },
-  "steamGogHint": { "message": "Steam 和 GOG：请在网页登录。Epic：连接一次即可。" },
-  "gamePass": { "message": "Game Pass" },
-  "gamepassCatalog": { "message": "Game Pass 目录" },
-  "region": { "message": "区域" },
-  "donate": { "message": "支持 ♥" },
-  "supportTitle": { "message": "帮你省下一笔购买？" },
-  "supportHint": { "message": "帮助我们持续更新。永远免费。" },
-  "testPlaceholder": { "message": "试一个标题…" },
-  "lookup": { "message": "查询" },
-  "noMatches": { "message": "没有匹配" },
-  "finePrint": { "message": "“已拥有” = 已验证数据 · Game Pass = 使用权，不是所有权。" },
-  "lastSync": { "message": "上次同步：" },
-  "never": { "message": "从未" },
-  "games": { "message": "$1 个游戏" },
-  "disconnected": { "message": "未连接" },
-  "notConnectedWeb": { "message": "请在网页登录" },
-  "disabled": { "message": "已禁用" },
-  "syncing": { "message": "同步中…" },
-  "errorPrefix": { "message": "错误：" },
-  "xboxConnected": { "message": "Xbox 已连接 ✓" },
-  "xboxDisconnected": { "message": "Xbox 已断开。" },
-  "xboxCodePrefix": { "message": "Xbox 代码：" },
-  "xboxCodeHint": { "message": " · 请在 Microsoft 标签页中确认。此弹窗只做验证。" },
-  "diagnosticsReport": { "message": "报告问题" },
-  "primeConnect": { "message": "连接 Prime" },
-  "primeHint": { "message": "Amazon：在 Luna 登录并连接一次。仅显示已验证的所有权。" },
-  "diagnosticsOpen": { "message": "携带诊断信息打开 GitHub" },
-  "diagnosticsError": { "message": "无法生成诊断信息。" },
-  "healthFresh": { "message": "已更新" },
-  "healthStale": { "message": "数据较旧" },
-  "healthDegraded": { "message": "备用数据" },
-  "healthOffline": { "message": "离线" },
-  "healthAuth": { "message": "请重新连接" },
-  "healthError": { "message": "出错" },
-  "healthUnknown": { "message": "未验证" },
-  "healthPermission": { "message": "需要权限" },
-  "badgeOwned": { "message": "已在 $1 拥有" },
-  "badgeGamePass": { "message": "包含在 GAME PASS 中" },
-  "typeGame": { "message": "游戏" },
-  "typeDlc": { "message": "DLC" },
-  "doneTitle": { "message": "数据已加载 ✓" },
-  "doneMessage": { "message": "可以关闭此窗口并返回 Gamer Dragon 弹窗。" },
-  "doneFine": { "message": "代码已通过此浏览器直接向商店兑换。" },
-  "authExchanging": { "message": "Gamer Dragon — 正在兑换代码…" },
-  "authDone": { "message": "Gamer Dragon — 数据已加载，可以关闭此标签页" },
-  "authError": { "message": "Gamer Dragon — 无法连接：" },
-  "authNoResponse": { "message": "无响应" },
-  "messageUnknown": { "message": "未知" }
+  "extensionName": {
+    "message": "Gamer Dragon — 你已经有了吗？"
+  },
+  "extensionDescription": {
+    "message": "显示你正在查看的游戏是否已在其他平台拥有，或是否包含在 Game Pass 中。"
+  },
+  "actionTitle": {
+    "message": "Gamer Dragon"
+  },
+  "popupTitle": {
+    "message": "Gamer Dragon"
+  },
+  "tagline": {
+    "message": "你已经有了吗？"
+  },
+  "loading": {
+    "message": "加载中…"
+  },
+  "syncAll": {
+    "message": "全部同步"
+  },
+  "connectEpic": {
+    "message": "连接 Epic"
+  },
+  "epicAccount": {
+    "message": "Epic 账户"
+  },
+  "openSteam": {
+    "message": "打开 Steam"
+  },
+  "connectGog": {
+    "message": "连接 GOG"
+  },
+  "connectXbox": {
+    "message": "连接 Xbox PC"
+  },
+  "disconnectXbox": {
+    "message": "断开 Xbox"
+  },
+  "steamGogHint": {
+    "message": "Steam 和 GOG：请在网页登录。Epic：连接一次即可。"
+  },
+  "gamePass": {
+    "message": "Game Pass"
+  },
+  "gamepassCatalog": {
+    "message": "Game Pass 目录"
+  },
+  "region": {
+    "message": "区域"
+  },
+  "donate": {
+    "message": "支持 ♥"
+  },
+  "supportTitle": {
+    "message": "帮你省下一笔购买？"
+  },
+  "supportHint": {
+    "message": "帮助我们持续更新。永远免费。"
+  },
+  "testPlaceholder": {
+    "message": "试一个标题…"
+  },
+  "lookup": {
+    "message": "查询"
+  },
+  "noMatches": {
+    "message": "没有匹配"
+  },
+  "finePrint": {
+    "message": "“已拥有” = 已验证数据 · Game Pass = 使用权，不是所有权。"
+  },
+  "lastSync": {
+    "message": "上次同步："
+  },
+  "never": {
+    "message": "从未"
+  },
+  "games": {
+    "message": "$1 个游戏"
+  },
+  "disconnected": {
+    "message": "未连接"
+  },
+  "notConnectedWeb": {
+    "message": "请在网页登录"
+  },
+  "disabled": {
+    "message": "已禁用"
+  },
+  "syncing": {
+    "message": "同步中…"
+  },
+  "errorPrefix": {
+    "message": "错误："
+  },
+  "xboxConnected": {
+    "message": "Xbox 已连接 ✓"
+  },
+  "xboxDisconnected": {
+    "message": "Xbox 已断开。"
+  },
+  "xboxCodePrefix": {
+    "message": "Xbox 代码："
+  },
+  "xboxCodeHint": {
+    "message": " · 请在 Microsoft 标签页中确认。此弹窗只做验证。"
+  },
+  "diagnosticsReport": {
+    "message": "报告问题"
+  },
+  "primeConnect": {
+    "message": "连接 Prime"
+  },
+  "primeHint": {
+    "message": "Amazon：在 Luna 登录并连接一次。仅显示已验证的所有权。"
+  },
+  "diagnosticsOpen": {
+    "message": "携带诊断信息打开 GitHub"
+  },
+  "diagnosticsError": {
+    "message": "无法生成诊断信息。"
+  },
+  "healthFresh": {
+    "message": "已更新"
+  },
+  "healthStale": {
+    "message": "数据较旧"
+  },
+  "healthDegraded": {
+    "message": "备用数据"
+  },
+  "healthOffline": {
+    "message": "离线"
+  },
+  "healthAuth": {
+    "message": "请重新连接"
+  },
+  "healthError": {
+    "message": "出错"
+  },
+  "healthUnknown": {
+    "message": "未验证"
+  },
+  "healthPermission": {
+    "message": "需要权限"
+  },
+  "badgeOwned": {
+    "message": "已在 $1 拥有"
+  },
+  "badgeGamePass": {
+    "message": "包含在 GAME PASS 中"
+  },
+  "typeGame": {
+    "message": "游戏"
+  },
+  "typeDlc": {
+    "message": "DLC"
+  },
+  "doneTitle": {
+    "message": "数据已加载 ✓"
+  },
+  "doneMessage": {
+    "message": "可以关闭此窗口并返回 Gamer Dragon 弹窗。"
+  },
+  "doneFine": {
+    "message": "代码已通过此浏览器直接向商店兑换。"
+  },
+  "authExchanging": {
+    "message": "Gamer Dragon — 正在兑换代码…"
+  },
+  "authDone": {
+    "message": "Gamer Dragon — 数据已加载，可以关闭此标签页"
+  },
+  "authError": {
+    "message": "Gamer Dragon — 无法连接："
+  },
+  "authNoResponse": {
+    "message": "无响应"
+  },
+  "messageUnknown": {
+    "message": "未知"
+  },
+  "language": {
+    "message": "语言"
+  },
+  "browserLanguage": {
+    "message": "跟随浏览器"
+  },
+  "tabMain": {
+    "message": "首页"
+  },
+  "tabSettings": {
+    "message": "设置"
+  },
+  "sessionsTitle": {
+    "message": "账户连接"
+  },
+  "preferencesTitle": {
+    "message": "首选项"
+  }
 }

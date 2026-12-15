@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="popupTitle">Gamer Dragon</title>
 <link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="flags.css">
 </head>
 <body>
 <div class="head">
@@ -12,63 +13,97 @@
   <span class="head-tag" data-i18n="tagline">¿Ya lo tienes?</span>
 </div>
 
-<div id="status" class="muted" data-i18n="loading">Cargando…</div>
-
-<div class="row">
-  <button id="sync" class="primary" data-i18n="syncAll">Sincronizar todo</button>
-</div>
-<div class="row">
-  <button id="connect" data-i18n="connectEpic">Conectar Epic</button>
-  <button id="epic-account" data-i18n="epicAccount">Cuenta Epic</button>
-  <button id="open-steam" data-i18n="openSteam">Abrir Steam</button>
-  <button id="gog-connect" data-i18n="connectGog">Conectar GOG</button>
-</div>
-<div class="row">
-  <button id="xbox-connect" data-i18n="connectXbox">Conectar Xbox PC</button>
-  <button id="xbox-disconnect" data-i18n="disconnectXbox">Desconectar Xbox</button>
-  <button id="prime-connect" data-i18n="primeConnect">Conectar Prime</button>
-</div>
-<div id="xbox-code" class="hint"></div>
-
-<div class="hint compact" data-i18n="steamGogHint">Steam y GOG: iniciá sesión en la web. Epic: conectar una vez.</div>
-<div class="hint compact" data-i18n="primeHint">Amazon: iniciá sesión en Luna y conectá una vez. Solo se muestra propiedad verificada.</div>
-
-<div class="row settings">
-  <label class="check"><input type="checkbox" id="gp"> <span data-i18n="gamePass">Game Pass</span></label>
-  <label class="check"><select id="gp-platform" data-i18n-aria="gamepassCatalog" aria-label="Catálogo de Game Pass">
-    <option value="pc">PC</option><option value="console">Consola</option>
-    <option value="all">PC+consola</option><option value="eaPlay">EA Play</option>
-    <option value="everything">Todo</option>
-  </select></label>
-  <label class="check"><span data-i18n="region">Región</span> <select id="market">
-    <option value="US">US</option><option value="AR">AR</option><option value="ES">ES</option>
-    <option value="BR">BR</option>
-  </select></label>
+<div class="tabs" role="tablist">
+  <button type="button" class="tab active" id="tab-main" data-tab="main" data-i18n="tabMain">Inicio</button>
+  <button type="button" class="tab" id="tab-settings" data-tab="settings" data-i18n="tabSettings">Configuración</button>
 </div>
 
-<div class="support">
-  <img src="donate-qr.png" alt="QR para donar por PayPal" width="46" height="46">
-  <div class="support-text">
-    <strong data-i18n="supportTitle">¿Te ahorró una compra?</strong>
-    <div class="hint" data-i18n="supportHint">Ayudanos a seguir actualizando. Siempre gratis.</div>
+<section id="panel-main" class="panel" role="tabpanel">
+  <div id="status" class="muted" data-i18n="loading">Cargando…</div>
+
+  <div class="row">
+    <button id="sync" class="primary" data-i18n="syncAll">Sincronizar todo</button>
   </div>
-  <button id="donate" data-i18n="donate">Apoyar ♥</button>
-</div>
 
-<div class="test">
-  <input id="title" data-i18n-placeholder="testPlaceholder" placeholder="Probar un título…" autocomplete="off">
-  <button id="lookup" data-i18n="lookup">Consultar</button>
-  <div id="suggestions" class="suggestions"></div>
-  <div id="result"></div>
-</div>
+  <div class="test">
+    <input id="title" data-i18n-placeholder="testPlaceholder" placeholder="Probar un título…" autocomplete="off">
+    <button id="lookup" data-i18n="lookup">Consultar</button>
+    <div id="suggestions" class="suggestions"></div>
+    <div id="result"></div>
+  </div>
 
-<p class="fine" data-i18n="finePrint">"ES TUYO" = dato autenticado · Game Pass = acceso, no propiedad.</p>
-<div class="report">
-  <button id="report" data-i18n="diagnosticsReport">Reportar problema</button>
-  <pre id="report-preview" class="hint" hidden></pre>
-  <button id="report-open" data-i18n="diagnosticsOpen" hidden>Abrir GitHub con el diagnóstico</button>
-</div>
+  <p class="fine" data-i18n="finePrint">"ES TUYO" = dato autenticado · Game Pass = acceso, no propiedad.</p>
+
+  <div class="support">
+    <img src="donate-qr.png" alt="QR para donar por PayPal" width="46" height="46">
+    <div class="support-text">
+      <strong data-i18n="supportTitle">¿Te ahorró una compra?</strong>
+      <div class="hint" data-i18n="supportHint">Ayudanos a seguir actualizando. Siempre gratis.</div>
+    </div>
+    <button id="donate" data-i18n="donate">Apoyar ♥</button>
+  </div>
+</section>
+
+<section id="panel-settings" class="panel" role="tabpanel" hidden>
+  <div class="section-title" data-i18n="sessionsTitle">Sesiones</div>
+  <div class="row">
+    <button id="connect" data-i18n="connectEpic">Conectar Epic</button>
+    <button id="epic-account" data-i18n="epicAccount">Cuenta Epic</button>
+    <button id="open-steam" data-i18n="openSteam">Abrir Steam</button>
+    <button id="gog-connect" data-i18n="connectGog">Conectar GOG</button>
+  </div>
+  <div class="row">
+    <button id="xbox-connect" data-i18n="connectXbox">Conectar Xbox PC</button>
+    <button id="xbox-disconnect" data-i18n="disconnectXbox">Desconectar Xbox</button>
+    <button id="prime-connect" data-i18n="primeConnect">Conectar Prime</button>
+  </div>
+  <div id="xbox-code" class="hint"></div>
+  <div class="hint compact" data-i18n="steamGogHint">Steam y GOG: iniciá sesión en la web. Epic: conectar una vez.</div>
+  <div class="hint compact" data-i18n="primeHint">Amazon: iniciá sesión en Luna y conectá una vez. Solo se muestra propiedad verificada.</div>
+
+  <div class="section-title" data-i18n="preferencesTitle">Preferencias</div>
+  <div class="section-title" data-i18n="language">Idioma</div>
+  <div id="locale-picker" class="locale-picker">
+    <button type="button" id="locale-toggle" class="locale-toggle" aria-haspopup="listbox" aria-expanded="false" data-i18n-aria="language" aria-label="Idioma">
+      <span id="locale-current" class="locale-current"><span class="globe">🌐</span><span data-i18n="browserLanguage">Según el navegador</span></span>
+      <span class="caret">▾</span>
+    </button>
+    <div id="locale-menu" class="locale-menu" role="listbox" hidden>
+      <button type="button" class="locale-option" data-locale="" role="option"><span class="globe">🌐</span><span data-i18n="browserLanguage">Según el navegador</span></button>
+      <button type="button" class="locale-option" data-locale="es" role="option"><i class="flag flag-es"></i><span>Español</span></button>
+      <button type="button" class="locale-option" data-locale="en" role="option"><i class="flag flag-en"></i><span>English</span></button>
+      <button type="button" class="locale-option" data-locale="fr" role="option"><i class="flag flag-fr"></i><span>Français</span></button>
+      <button type="button" class="locale-option" data-locale="de" role="option"><i class="flag flag-de"></i><span>Deutsch</span></button>
+      <button type="button" class="locale-option" data-locale="pt_BR" role="option"><i class="flag flag-pt_BR"></i><span>Português (Brasil)</span></button>
+      <button type="button" class="locale-option" data-locale="pt_PT" role="option"><i class="flag flag-pt_PT"></i><span>Português (Portugal)</span></button>
+      <button type="button" class="locale-option" data-locale="zh_CN" role="option"><i class="flag flag-zh_CN"></i><span>简体中文</span></button>
+      <button type="button" class="locale-option" data-locale="zh_TW" role="option"><i class="flag flag-zh_TW"></i><span>繁體中文</span></button>
+      <button type="button" class="locale-option" data-locale="ja" role="option"><i class="flag flag-ja"></i><span>日本語</span></button>
+      <button type="button" class="locale-option" data-locale="ko" role="option"><i class="flag flag-ko"></i><span>한국어</span></button>
+    </div>
+  </div>
+  <div class="row settings">
+    <label class="check"><input type="checkbox" id="gp"> <span data-i18n="gamePass">Game Pass</span></label>
+    <label class="check"><select id="gp-platform" data-i18n-aria="gamepassCatalog" aria-label="Catálogo de Game Pass">
+      <option value="pc">PC</option><option value="console">Consola</option>
+      <option value="all">PC+consola</option><option value="eaPlay">EA Play</option>
+      <option value="everything">Todo</option>
+    </select></label>
+    <label class="check"><span data-i18n="region">Región</span> <select id="market">
+      <option value="US">US</option><option value="AR">AR</option><option value="ES">ES</option>
+      <option value="BR">BR</option>
+    </select></label>
+  </div>
+
+  <div class="report">
+    <button id="report" data-i18n="diagnosticsReport">Reportar problema</button>
+    <pre id="report-preview" class="hint" hidden></pre>
+    <button id="report-open" data-i18n="diagnosticsOpen" hidden>Abrir GitHub con el diagnóstico</button>
+  </div>
+</section>
+
 <div id="version" class="version"></div>
+<script src="lib/messages.js"></script>
 <script src="i18n.js"></script>
 <script src="lib/permissions.js"></script>
 <script src="popup.js"></script>
