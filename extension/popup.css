@@ -9,6 +9,11 @@ h1{font-size:15px;margin:0}
 .tab.active{background:#1d5f96;border-color:#4ea3e8;color:#fff}
 .panel[hidden]{display:none}
 .section-title{margin:10px 0 3px;font-size:10px;font-weight:800;letter-spacing:.6px;color:#7f899b;text-transform:uppercase}
+.session-list{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}
+.session-row{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px}
+.session-row .store{font-size:11px;font-weight:800;color:#cfd6e4}
+.session-actions{display:flex;flex-wrap:wrap;gap:4px}
+.session-actions button{font-size:10px;padding:4px 7px}
 .locale-picker{position:relative;margin:2px 0 8px}
 .locale-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font-size:11px;padding:5px 7px}
 .locale-current{display:flex;align-items:center;gap:6px;min-width:0}

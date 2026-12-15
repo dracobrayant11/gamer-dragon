@@ -85,6 +85,12 @@ test('popup has two tabs and a visible flag per language', () => {
   assert.match(html, /id="tab-main"[^>]*data-tab="main"[^>]*data-i18n="tabMain"/);
   assert.match(html, /id="tab-settings"[^>]*data-tab="settings"[^>]*data-i18n="tabSettings"/);
   assert.match(html, /id="panel-settings"[^>]*hidden/);
+  for (const store of ['Epic', 'Steam', 'GOG', 'Xbox', 'Prime']) {
+    assert.match(html, new RegExp(`class="session-row">\\s*<span class="store">${store}</span>`));
+  }
+  for (const id of ['connect', 'epic-account', 'open-steam', 'gog-connect', 'xbox-connect', 'xbox-disconnect', 'prime-connect']) {
+    assert.ok(html.includes(`id="${id}"`), id);
+  }
   assert.match(html, /id="locale-menu"/);
   assert.match(html, /id="locale-toggle"/);
   assert.ok(html.includes('<link rel="stylesheet" href="flags.css">'));

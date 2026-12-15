@@ -46,16 +46,39 @@
 
 <section id="panel-settings" class="panel" role="tabpanel" hidden>
   <div class="section-title" data-i18n="sessionsTitle">Sesiones</div>
-  <div class="row">
-    <button id="connect" data-i18n="connectEpic">Conectar Epic</button>
-    <button id="epic-account" data-i18n="epicAccount">Cuenta Epic</button>
-    <button id="open-steam" data-i18n="openSteam">Abrir Steam</button>
-    <button id="gog-connect" data-i18n="connectGog">Conectar GOG</button>
-  </div>
-  <div class="row">
-    <button id="xbox-connect" data-i18n="connectXbox">Conectar Xbox PC</button>
-    <button id="xbox-disconnect" data-i18n="disconnectXbox">Desconectar Xbox</button>
-    <button id="prime-connect" data-i18n="primeConnect">Conectar Prime</button>
+  <div class="session-list">
+    <div class="session-row">
+      <span class="store">Epic</span>
+      <div class="session-actions">
+        <button id="connect" data-i18n="connectEpic">Conectar Epic</button>
+        <button id="epic-account" data-i18n="epicAccount">Cuenta Epic</button>
+      </div>
+    </div>
+    <div class="session-row">
+      <span class="store">Steam</span>
+      <div class="session-actions">
+        <button id="open-steam" data-i18n="openSteam">Abrir Steam</button>
+      </div>
+    </div>
+    <div class="session-row">
+      <span class="store">GOG</span>
+      <div class="session-actions">
+        <button id="gog-connect" data-i18n="connectGog">Conectar GOG</button>
+      </div>
+    </div>
+    <div class="session-row">
+      <span class="store">Xbox</span>
+      <div class="session-actions">
+        <button id="xbox-connect" data-i18n="connectXbox">Conectar Xbox PC</button>
+        <button id="xbox-disconnect" data-i18n="disconnectXbox">Desconectar Xbox</button>
+      </div>
+    </div>
+    <div class="session-row">
+      <span class="store">Prime</span>
+      <div class="session-actions">
+        <button id="prime-connect" data-i18n="primeConnect">Conectar Prime</button>
+      </div>
+    </div>
   </div>
   <div id="xbox-code" class="hint"></div>
   <div class="hint compact" data-i18n="steamGogHint">Steam y GOG: iniciá sesión en la web. Epic: conectar una vez.</div>
