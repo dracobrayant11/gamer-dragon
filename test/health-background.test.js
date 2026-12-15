@@ -264,3 +264,25 @@ test('Prime sync stores only direct Amazon entitlements and badges them as owned
   const external = await send({ type: 'LOOKUP', title: 'External Claim' });
   assert.equal(external.badges.length, 0);
 });
+
+test('cross-store lookup reuses synced Steam IDs and caches the resolved title', async () => {
+  const seenIds = [];
+  const steam = {
+    fetchSessionLibrary: async () => ['2124490'],
+    ownsByTitle: async (title, ids) => {
+      seenIds.push(ids);
+      return ids && ids.indexOf('2124490') >= 0 ? 'Silent Hill 2' : null;
+    },
+    isOwned: async () => false
+  };
+  const { store, send } = loadBackground(
+    { steamOwnedIds: ['2124490'] },
+    { epic: {}, steam, gog: {}, gamepass: {}, xbox: {} },
+    loadHealth()
+  );
+
+  const result = await send({ type: 'LOOKUP', title: 'Silent Hill 2', alternateTitle: 'silent hill 2' });
+  assert.equal(result.badges.some((badge) => badge.kind === 'owned' && badge.source === 'Steam'), true);
+  assert.equal(seenIds.length > 0 && seenIds[0].indexOf('2124490') >= 0, true);
+  assert.equal(store.steamLibrary.some((entry) => entry.title === 'Silent Hill 2'), true);
+});

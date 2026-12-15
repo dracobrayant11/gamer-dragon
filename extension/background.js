@@ -487,9 +487,23 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
           var candidates = [message.title, message.alternateTitle].filter(Boolean);
           for (var i = 0; i < candidates.length && !stored.steamTitleMatch; i++) {
             try {
-              var found = await Steam.ownsByTitle(candidates[i], null);
+              // Primero los IDs ya sincronizados de la sesión actual: evita
+              // depender de appuserdetails, que hoy responde success:false.
+              var found = await Steam.ownsByTitle(candidates[i], stored.steamOwnedIds);
+              if (!found) found = await Steam.ownsByTitle(candidates[i], null);
               // storesearch puede devolver otro juego que esté en la librería.
-              if (found && Norm.matches(candidates[i], found)) stored.steamTitleMatch = found;
+              if (found && Norm.matches(candidates[i], found)) {
+                stored.steamTitleMatch = found;
+                var library = (stored.steamLibrary || []).slice();
+                var known = library.some(function (entry) {
+                  return Norm.matches(entry.title, found);
+                });
+                if (!known) {
+                  library.push({ title: found });
+                  stored.steamLibrary = library;
+                  await storageSet({ steamLibrary: library });
+                }
+              }
             } catch (error) { stored.steamTitleMatch = null; }
           }
         }
