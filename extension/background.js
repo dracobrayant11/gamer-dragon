@@ -482,6 +482,18 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
       case 'OPEN_STEAM': return { url: 'https://store.steampowered.com/' };
       case 'SYNC': return await syncAll();
       case 'SYNC_IF_STALE': return await syncIfStale(false);
+      case 'WEB_SUGGEST': {
+        // Una sola llamada: storesearch + comparación con los IDs ya
+        // sincronizados. No hace falta hidratar toda la biblioteca.
+        var storedWeb = await storageGet(null);
+        if (!storedWeb.steamOwnedIds || !storedWeb.steamOwnedIds.length) return [];
+        var query = String(message.query || '').trim();
+        if (query.length < 3) return [];
+        var found = await Steam.ownsByTitle(query, storedWeb.steamOwnedIds);
+        if (!found) return [];
+        if (Norm.norm(found).indexOf(Norm.norm(query)) < 0) return [];
+        return [{ title: found, sources: 'Steam', type: 'Juego' }];
+      }
       case 'STATE': return await getState();
       case 'REPORT': {
         var storedReport = await storageGet(null);

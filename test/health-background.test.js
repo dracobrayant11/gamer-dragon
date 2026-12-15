@@ -308,6 +308,27 @@ test('pressing sync hydrates newly purchased Steam titles into the game list', a
   assert.equal(store.steamLibrary.length, 2);
 });
 
+test('typing a title resolves Steam ownership with one store search', async () => {
+  let calls = 0;
+  const steam = {
+    ownsByTitle: async (term, ids) => {
+      calls++;
+      return term === 'Silent Hill 2' && ids.indexOf('2124490') >= 0 ? 'Silent Hill 2' : null;
+    }
+  };
+  const { send } = loadBackground(
+    { steamOwnedIds: ['2124490'], settings: {} },
+    { epic: {}, steam, gog: {}, gamepass: {}, xbox: {} },
+    loadHealth()
+  );
+
+  const result = await send({ type: 'WEB_SUGGEST', query: 'Silent Hill 2' });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, 'Silent Hill 2');
+  assert.equal(calls, 1);
+  assert.equal((await send({ type: 'WEB_SUGGEST', query: 'otro juego' })).length, 0);
+});
+
 test('stale data triggers an automatic throttled sync on store pages', async () => {
   const steam = { fetchSessionLibrary: async () => ['111'] };
   const { store, send } = loadBackground(

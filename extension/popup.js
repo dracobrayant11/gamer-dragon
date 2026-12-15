@@ -310,7 +310,24 @@ async function updateSuggestions() {
   if (query.length < 2) { clearSuggestions(); return; }
   var response = await send({ type: 'SUGGEST', query: query });
   if (suggestQuery !== query) return;
-  renderSuggestions(response || []);
+  var items = Array.isArray(response) ? response.slice() : [];
+
+  // Si el título no está en el caché local, una sola búsqueda web de Steam
+  // lo resuelve contra los IDs sincronizados. Así no hace falta esperar a
+  // hidratar los miles de juegos para encontrar uno recién comprado.
+  if (query.length >= 3) {
+    var web = await send({ type: 'WEB_SUGGEST', query: query });
+    if (suggestQuery !== query) return;
+    if (Array.isArray(web)) {
+      web.forEach(function (item) {
+        var duplicate = items.some(function (existing) {
+          return String(existing.title).toLowerCase() === String(item.title).toLowerCase();
+        });
+        if (!duplicate) items.push(item);
+      });
+    }
+  }
+  renderSuggestions(items);
 }
 
 async function runLookup() {
