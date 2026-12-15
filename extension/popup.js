@@ -127,7 +127,7 @@ async function refresh() {
   addStatusLine('Steam', state.steam, ['notConnectedWeb', 'iniciá sesión en la web'], health.steam);
   addStatusLine('GOG', state.gog, ['notConnectedWeb', 'iniciá sesión en la web'], health.gog);
   addStatusLine('Xbox', state.xbox, ['disconnected', 'no conectado'], health.xbox);
-  if (state.prime) addStatusLine('Amazon', state.prime, ['disconnected', 'no conectado'], health.prime);
+  if (state.prime) addStatusLine('Amazon Luna', state.prime, ['disconnected', 'no conectado'], health.prime);
 
   var gpRow = document.createElement('div');
   var gpValue = document.createElement('strong');

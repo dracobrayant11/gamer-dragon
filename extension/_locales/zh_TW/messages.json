@@ -111,10 +111,10 @@
     "message": "回報問題"
   },
   "primeConnect": {
-    "message": "連線 Prime"
+    "message": "連線 Amazon Luna"
   },
   "primeHint": {
-    "message": "Amazon：請在 Luna 登入並連線一次。只顯示已驗證的所有權。"
+    "message": "Amazon Luna：登入並連線一次。只顯示已驗證的所有權。"
   },
   "diagnosticsOpen": {
     "message": "開啟含有診斷資訊的 GitHub"

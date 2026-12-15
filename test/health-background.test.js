@@ -260,7 +260,7 @@ test('Prime sync stores only direct Amazon entitlements and badges them as owned
   assert.equal(Health.level(store.health.prime, Date.now()), 'fresh');
 
   const lookupResult = await send({ type: 'LOOKUP', title: 'Amazon Owned' });
-  assert.equal(lookupResult.badges.some((badge) => badge.kind === 'owned' && badge.source === 'Amazon'), true);
+  assert.equal(lookupResult.badges.some((badge) => badge.kind === 'owned' && badge.source === 'Amazon Luna'), true);
   const external = await send({ type: 'LOOKUP', title: 'External Claim' });
   assert.equal(external.badges.length, 0);
 });

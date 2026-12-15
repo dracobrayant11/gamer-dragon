@@ -5,6 +5,7 @@
 - Selector de idioma dentro del popup, con bandera por idioma. La preferencia se guarda y afecta al popup, a los carteles de las tiendas y a las páginas de canje; si se elige «Según el navegador», vuelve al comportamiento anterior.
 - Idiomas nuevos: **chino tradicional** y **coreano**. Total: 10 idiomas.
 - El popup ahora tiene dos pestañas: **Inicio** (estado, sincronización y buscador) y **Configuración** (sesiones, idioma, preferencias e informe de problemas). La versión sigue visible abajo en ambas.
+- Nombre unificado: **Amazon Luna** en el estado, en Configuración y en los carteles (`ES TUYO EN AMAZON LUNA`).
 
 ## 0.2.7
 

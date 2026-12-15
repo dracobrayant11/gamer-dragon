@@ -45,8 +45,13 @@
   function fromDictionary(locale, key, substitutions) {
     var dictionary = dictionaries[locale];
     var entry = dictionary && dictionary[key];
-    if (!entry || typeof entry.message !== 'string' || !entry.message) return '';
-    return substitute(entry.message, substitutions);
+    // lib/messages.js guarda strings; los tests y un contexto directo pueden
+    // usar la forma { message } de messages.json.
+    var message = typeof entry === 'string'
+      ? entry
+      : (entry && typeof entry.message === 'string' ? entry.message : '');
+    if (!message) return '';
+    return substitute(message, substitutions);
   }
 
   function t(key, fallback, substitutions) {

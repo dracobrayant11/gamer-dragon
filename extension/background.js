@@ -248,7 +248,7 @@ async function doSync() {
       mark('prime', { ok: true });
     } catch (error) {
       mark('prime', { ok: false, error: error });
-      warnings.push('Prime: ' + messageOf(error));
+      warnings.push('Amazon Luna: ' + messageOf(error));
     }
   }
 
@@ -289,7 +289,7 @@ function buildBadges(title, alternateTitle, appId, s) {
     { list: s.epicLibrary, label: 'Epic', dateField: 'acquisitionDate' },
     { list: s.xboxLibrary, label: 'Xbox', dateField: null },
     { list: s.gogLibrary, label: 'GOG', dateField: null },
-    { list: s.primeLibrary, label: 'Amazon', dateField: null }
+    { list: s.primeLibrary, label: 'Amazon Luna', dateField: null }
   ];
   if (!steamById) sources.push({ list: s.steamLibrary, label: 'Steam', dateField: null });
 
@@ -343,7 +343,7 @@ function suggestTitles(query, s) {
   });
   (s.xboxLibrary || []).forEach(function (entry) { add(entry.title, 'Xbox', ''); });
   (s.gogLibrary || []).forEach(function (entry) { add(entry.title, 'GOG', ''); });
-  (s.primeLibrary || []).forEach(function (entry) { add(entry.title, 'Amazon', ''); });
+  (s.primeLibrary || []).forEach(function (entry) { add(entry.title, 'Amazon Luna', ''); });
   (s.steamLibrary || []).forEach(function (entry) { add(entry.title, 'Steam', ''); });
   if ((s.settings || {}).hasGamePass) {
     (s.gamepassTitles || []).forEach(function (title) { add(title, 'Game Pass', 'Juego'); });
@@ -379,7 +379,7 @@ function debugCandidates(title, s, appId) {
     ['GOG', s.gogLibrary],
     ['Steam', s.steamLibrary],
     ['Xbox', s.xboxLibrary],
-    ['Amazon', s.primeLibrary]
+    ['Amazon Luna', s.primeLibrary]
   ];
   if ((s.settings || {}).hasGamePass) lists.push(['Game Pass', gpEntries]);
   for (var i = 0; i < lists.length; i++) {

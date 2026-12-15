@@ -111,10 +111,10 @@
     "message": "Signaler un problème"
   },
   "primeConnect": {
-    "message": "Connecter Prime"
+    "message": "Connecter Amazon Luna"
   },
   "primeHint": {
-    "message": "Amazon : connectez-vous sur Luna une seule fois. Seule la possession vérifiée est affichée."
+    "message": "Amazon Luna : connectez-vous et connectez une seule fois. Seule la possession vérifiée est affichée."
   },
   "diagnosticsOpen": {
     "message": "Ouvrir GitHub avec le diagnostic"

@@ -111,10 +111,10 @@
     "message": "Reportar problema"
   },
   "primeConnect": {
-    "message": "Ligar Prime"
+    "message": "Ligar Amazon Luna"
   },
   "primeHint": {
-    "message": "Amazon: inicia sessão no Luna e liga uma vez. Mostramos apenas propriedade verificada."
+    "message": "Amazon Luna: inicia sessão e liga uma vez. Mostramos apenas propriedade verificada."
   },
   "diagnosticsOpen": {
     "message": "Abrir GitHub com o diagnóstico"

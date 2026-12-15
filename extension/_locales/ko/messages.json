@@ -111,10 +111,10 @@
     "message": "문제 신고"
   },
   "primeConnect": {
-    "message": "Prime 연결"
+    "message": "Amazon Luna 연결"
   },
   "primeHint": {
-    "message": "Amazon: Luna에 로그인한 뒤 한 번 연결하세요. 확인된 소유권만 표시합니다."
+    "message": "Amazon Luna: 로그인한 뒤 한 번 연결하세요. 확인된 소유권만 표시합니다."
   },
   "diagnosticsOpen": {
     "message": "진단 정보와 함께 GitHub 열기"

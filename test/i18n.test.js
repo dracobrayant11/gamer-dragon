@@ -85,7 +85,7 @@ test('popup has two tabs and a visible flag per language', () => {
   assert.match(html, /id="tab-main"[^>]*data-tab="main"[^>]*data-i18n="tabMain"/);
   assert.match(html, /id="tab-settings"[^>]*data-tab="settings"[^>]*data-i18n="tabSettings"/);
   assert.match(html, /id="panel-settings"[^>]*hidden/);
-  for (const store of ['Epic', 'Steam', 'GOG', 'Xbox', 'Prime']) {
+  for (const store of ['Epic', 'Steam', 'GOG', 'Xbox', 'Amazon Luna']) {
     assert.match(html, new RegExp(`class="session-row">\\s*<span class="store">${store}</span>`));
   }
   for (const id of ['connect', 'epic-account', 'open-steam', 'gog-connect', 'xbox-connect', 'xbox-disconnect', 'prime-connect']) {
@@ -107,6 +107,19 @@ test('popup has two tabs and a visible flag per language', () => {
   for (const locale of locales) {
     assert.match(css, new RegExp(`\\.flag-${locale}\\{background-image:url\\("data:image/svg\\+xml,`));
   }
+});
+
+test('Amazon Luna is the single user-facing name for the Luna source', () => {
+  for (const locale of locales) {
+    assert.match(catalogs[locale].primeConnect.message, /Amazon Luna/, locale);
+    assert.match(catalogs[locale].primeHint.message, /Amazon Luna/, locale);
+  }
+  const background = fs.readFileSync('extension/background.js', 'utf8');
+  assert.ok(background.includes("label: 'Amazon Luna'"));
+  assert.doesNotMatch(background, /label: 'Amazon'/);
+  const popup = fs.readFileSync('extension/popup.js', 'utf8');
+  assert.ok(popup.includes("addStatusLine('Amazon Luna'"));
+  assert.doesNotMatch(popup, /addStatusLine\('Amazon'/);
 });
 
 test('embedded dictionaries match the locale catalogs exactly', () => {
@@ -134,14 +147,8 @@ test('i18n helper uses browser messages and falls back safely', () => {
 
 test('language selection overrides the browser locale and persists', async () => {
   const stored = {};
-  const dictionaries = {
-    en: { badgeOwned: { message: 'OWNED ON $1' } },
-    es: { badgeOwned: { message: 'ES TUYO EN $1' } },
-    ko: { badgeOwned: { message: '$1에서 보유 중' } }
-  };
   const context = {
     Promise,
-    GamerDragonMessages: dictionaries,
     chrome: {
       i18n: {
         getUILanguage: () => 'en-US',
@@ -155,6 +162,7 @@ test('language selection overrides the browser locale and persists', async () =>
       }
     }
   };
+  vm.runInNewContext(fs.readFileSync('extension/lib/messages.js', 'utf8'), context);
   vm.runInNewContext(fs.readFileSync('extension/i18n.js', 'utf8'), context);
   const i18n = context.GamerDragonI18n;
 
