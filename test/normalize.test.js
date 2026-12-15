@@ -15,6 +15,13 @@ test('canonical matching preserves ownership across accents and editions', () =>
   assert.equal(normalize.matches('Game 2024 Windows', 'Game'), true);
 });
 
+test('localized remaster and edition suffixes do not block a match', () => {
+  assert.equal(normalize.matches("Marvel's Spider-Man Remasterizado", "Marvel's Spider-Man Remastered"), true);
+  assert.equal(normalize.matches('Hollow Knight PC', 'Hollow Knight'), true);
+  assert.equal(normalize.matches('Spider-Man Remasterizada', 'Spider-Man'), true);
+  assert.equal(normalize.matches('Hades Edición Definitiva', 'Hades'), true);
+});
+
 test('canonical matching never infers ownership from a sequel or similar title', () => {
   assert.equal(normalize.matches('Hades II', 'Hades'), false);
   assert.equal(normalize.matches('Modern Warfare III', 'Modern Warfare II'), false);

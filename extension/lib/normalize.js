@@ -19,11 +19,22 @@
     'collector s edition',
     'standard edition',
     'remastered edition',
+    'remasterizado',
+    'remasterizada',
+    'remasterizados',
+    'remasterizadas',
+    'edicion definitiva',
+    'edicion de lujo',
+    'edicion coleccionista',
+    'edicion estandar',
+    'edicion completa',
+    'juego base',
+    'pase de temporada',
     'enhanced edition',
     'season pass',
     'base game'
   ];
-  var TRAILING_MARKER = /\s+(voidheart|edition|remastered|goty)$/;
+  var TRAILING_MARKER = /\s+(voidheart|edition|remastered|remasterizado|remasterizada|remasterizados|remasterizadas|goty)$/;
   var TRAILING_PLATFORM = /\s+(xbox|pc game pass|game pass|xbox pc|windows|pc|console)$/;
 
   function norm(title) {
