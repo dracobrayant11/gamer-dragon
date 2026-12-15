@@ -94,6 +94,8 @@ test('popup has two tabs and a visible flag per language', () => {
   assert.match(html, /id="locale-menu"/);
   assert.match(html, /id="locale-toggle"/);
   assert.ok(html.includes('<link rel="stylesheet" href="flags.css">'));
+  assert.equal((html.match(/donate-qr\.png/g) || []).length, 2);
+  assert.ok(html.includes('id="donate-settings"'));
   assert.ok(html.includes('<span class="globe">🌐</span>'));
   for (const value of locales.concat([''])) {
     assert.ok(html.includes(`data-locale="${value}"`), value);

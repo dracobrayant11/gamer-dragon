@@ -254,9 +254,12 @@ marketEl.addEventListener('change', async function () {
   await syncIfGamePass();
 });
 
-document.getElementById('donate').addEventListener('click', function () {
+function openDonate() {
   chrome.tabs.create({ url: 'https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL' });
-});
+}
+document.getElementById('donate').addEventListener('click', openDonate);
+var donateSettings = document.getElementById('donate-settings');
+if (donateSettings) donateSettings.addEventListener('click', openDonate);
 
 var reportUrl = null;
 var reportPreview = document.getElementById('report-preview');
