@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/gamer-dragon-%E2%80%94-%C2%BFya-lo-tie/ipnlmgjkoebfjgmghcpljcmndjlnooho">Chrome / Brave</a> ·
-  <a href="https://addons.mozilla.org/es/firefox/addon/gamerdragon-ya-lo-tientes/">Firefox</a> ·
+  <a href="https://addons.mozilla.org/firefox/addon/gamerdragon-ya-lo-tienes/">Firefox</a> ·
   Versión <b>0.2.8</b> · Gratis, sin publicidad ni compras
 </p>
 
@@ -124,7 +124,7 @@ Historial completo: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 **Tiendas oficiales**
 
 - Chrome / Brave: [Chrome Web Store](https://chromewebstore.google.com/detail/gamer-dragon-%E2%80%94-%C2%BFya-lo-tie/ipnlmgjkoebfjgmghcpljcmndjlnooho)
-- Firefox: [Firefox Add-ons (AMO)](https://addons.mozilla.org/es/firefox/addon/gamerdragon-ya-lo-tientes/)
+- Firefox: [Firefox Add-ons (AMO)](https://addons.mozilla.org/firefox/addon/gamerdragon-ya-lo-tienes/)
 
 **Desde el código (desarrollo)** — no hay build ni minificado: el código que ves es el código que corre.
 
