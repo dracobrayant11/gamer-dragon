@@ -1,98 +1,185 @@
-# gamer-dragon
+<p align="center">
+  <img src="logo-dragon-6.svg" width="104" alt="Logo de GAMER DRAGON">
+</p>
 
-Primer corte de un ledger local de juegos poseídos. Pincha Epic, no todavía Steam.
+<h1 align="center">GAMER DRAGON</h1>
 
-## Estado
+<p align="center"><b>¿YA LO TIENES?</b></p>
 
-- [x] OAuth del launcher (authorization code) con guardado local del refresh token
-- [x] Biblioteca paginada vía `library-service` (bearer token, sin cookies de navegador)
-- [x] Snapshot JSON atómico en `%APPDATA%\gamer-dragon`
-- [x] Búsqueda local sobre el snapshot
-- [ ] Steam (`GetOwnedGames`)
-- [ ] Cruce "¿dónde lo tengo?" y normalización de títulos
-- [ ] Servidor local y overlay/opción de navegador
+<p align="center">
+  La pregunta que deberías hacerte <b>antes</b> de pagar.<br>
+  GAMER DRAGON te la contesta en un segundo, dentro de la propia tienda.
+</p>
 
-## Uso
+<p align="center">
+  <b>Español</b> · <a href="README.en.md">English</a>
+</p>
 
-Requiere Node >= 22.18 (ejecuta `.ts` directamente; no hay paso de build).
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/ipnlmgjkoebfjgmghcpljcmndjlnooho">Chrome / Brave</a> ·
+  <a href="https://addons.mozilla.org/es/firefox/addon/gamerdragon-ya-lo-tientes/">Firefox</a> ·
+  Versión <b>0.2.8</b> · Gratis, sin publicidad ni compras
+</p>
+
+---
+
+## El problema
+
+Comprás en cinco tiendas distintas y tu biblioteca queda repartida entre Steam, Epic, GOG, Xbox y
+Amazon. Llega una oferta, el precio te tienta… y no tenés ni la más mínima idea de si ese juego ya
+está en alguna de tus cuentas.
+
+- ❌ Abrís la tienda de Steam para ver si ya lo tenés… y después abrís Epic, y después GOG.
+- ❌ Las listas de deseados no te dicen qué ya compraste en otro lado.
+- ❌ Game Pass tiene miles de juegos y no sabés cuáles ya estaban en tu biblioteca.
+
+## La solución
+
+Entrás a la ficha de cualquier juego y GAMER DRAGON responde **ahí mismo**, al lado del título:
+
+| Cartel | Significado |
+| --- | --- |
+| **ES TUYO EN STEAM** / **EN EPIC** / **EN GOG** / **EN XBOX** / **EN AMAZON LUNA** | Propiedad verificada: la tienda confirmó que ese juego está en **tu** cuenta |
+| **LO TIENES EN GAME PASS** | Acceso por suscripción, **no** propiedad |
+| *(sin cartel)* | No hay datos de esa tienda, o el título no coincide exactamente |
+
+- Un juego puede llevar **varios carteles a la vez** (por ejemplo: `ES TUYO EN STEAM` + `LO TIENES EN GAME PASS`).
+- **No existe** el cartel de "disponible" ni consejos de compra: o es tuyo, o está en Game Pass.
+- Sincronizás una vez y listo: la extensión actualiza sola tus bibliotecas cada vez que abrís una ficha
+  o arrancás el navegador.
+- El popup tiene dos pestañas: **Inicio** (estado de cada biblioteca, sincronización y buscador) y
+  **Configuración** (sesiones, idioma, preferencias y reporte de problemas).
+
+## Capturas
+
+### En la tienda
+
+| Steam | Epic Games Store |
+| --- | --- |
+| ![Carteles de GAMER DRAGON en la ficha de Steam](docs/screenshots/store-steam.jpg) | ![Cartel ES TUYO EN EPIC en Epic Games Store](docs/screenshots/store-epic.jpg) |
+
+### El popup
+
+| Inicio | Configuración | Idiomas |
+| --- | --- | --- |
+| ![Popup GAMER DRAGON, pestaña Inicio](docs/screenshots/popup-inicio.png) | ![Popup GAMER DRAGON, pestaña Configuración](docs/screenshots/popup-config.png) | ![Selector de idioma con banderas](docs/screenshots/popup-idiomas.png) |
+
+## Por qué podés creerle
+
+Un cartel de "ES TUYO" que no es cierto es peor que no tener cartel. Por eso GAMER DRAGON es
+**conservador a propósito**:
+
+- **Solo datos autenticados**: la propiedad sale de la sesión real de cada tienda. Si no hay sesión,
+  no hay cartel.
+- **Comparación estricta**: se ignoran acentos, artículos iniciales (*The*, *El*), descriptores de
+  edición en español, portugués, francés, italiano y alemán (*Remasterizado*, *Edición Definitiva*…),
+  apóstrofos de poseído y números romanos finales (`II` = `2`).
+- **Cero adivinanzas**: nunca se infiere propiedad por un título parecido, una secuela o un remaster
+  de otro juego. No hay matching difuso.
+- **Game Pass es acceso, no propiedad**: por eso el cartel es azul y dice "LO TIENES", nunca "ES TUYO".
+- **Amazon Luna / Prime Gaming es solo lectura**: la extensión **no reclama** juegos ni canjea claves;
+  solo avisa cuando Amazon reporta `isClaimed: true` e `isDirectEntitlement: true` en tu cuenta.
+- En las fichas se prueba tanto el título localizado como el slug en inglés
+  (`marvels-spider-man-remastered`).
+
+## Tiendas soportadas
+
+| Tienda | Cómo se conecta | Cartel que muestra |
+| --- | --- | --- |
+| **Steam** | Sesión web (sin API key) | `ES TUYO EN STEAM` |
+| **Epic Games Store** | OAuth, una sola vez | `ES TUYO EN EPIC` |
+| **GOG** | Sesión web (alternativa: OAuth de Galaxy) | `ES TUYO EN GOG` |
+| **Xbox / Microsoft Store** | Código de dispositivo de Microsoft | `ES TUYO EN XBOX` |
+| **Game Pass** (PC y EA Play) | Catálogo público, opcional | `LO TIENES EN GAME PASS` |
+| **Amazon Luna / Prime Gaming** | Sesión de Amazon, **solo lectura** | `ES TUYO EN AMAZON LUNA` |
+| **Eneba** | No expone biblioteca | Avisa si ya lo tenés en otra tienda |
+
+Los permisos de cada tienda son **opcionales** y se piden al conectarla desde el popup. Si falta un
+permiso, esa tienda se marca `permiso requerido` y los datos verificados anteriores se conservan.
+
+## Idiomas
+
+Diez idiomas, con bandera en el selector del popup: **español, inglés, francés, alemán, portugués
+(Brasil), portugués (Portugal), chino simplificado, chino tradicional, japonés y coreano**.
+Por defecto sigue al idioma del navegador y la preferencia se guarda en tu equipo.
+
+## Qué hay de nuevo en 0.2.8
+
+- **Sincronización automática real**: al abrir una ficha o al iniciar el navegador, si los datos
+  tienen más de 15 minutos se actualizan solos (con throttling para no repetir llamadas fallidas).
+- **Sincronizar todo actualiza el listado**: hidrata los títulos de los juegos recién comprados en
+  Steam; lo ya verificado nunca se pierde.
+- **Buscador con una sola llamada**: si el título no está en el caché local, una búsqueda de Steam lo
+  resuelve contra tus IDs sincronizados, sin esperar a hidratar toda la biblioteca.
+- **Selector de idioma con banderas** y popup dividido en **Inicio** / **Configuración**.
+- **Carteles en las páginas de canje de Amazon Luna** y nombre unificado *Amazon Luna* en todo.
+- **Game Pass limitado a PC y EA Play** (se quitó el catálogo de consola: el cartel no distingue plataforma).
+- Normalización multilingüe de títulos y verificación de Steam en tiendas de terceras usando tus
+  AppIDs ya sincronizados.
+
+Historial completo: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+## Instalación
+
+**Tiendas oficiales**
+
+- Chrome / Brave: [Chrome Web Store](https://chromewebstore.google.com/detail/ipnlmgjkoebfjgmghcpljcmndjlnooho)
+- Firefox: [Firefox Add-ons (AMO)](https://addons.mozilla.org/es/firefox/addon/gamerdragon-ya-lo-tientes/)
+
+**Desde el código (desarrollo)** — no hay build ni minificado: el código que ves es el código que corre.
+
+- Chrome/Brave: `chrome://extensions` → modo desarrollador → *Cargar sin elegir archivo* → carpeta `extension/`.
+- Firefox: `about:debugging#/runtime/this-firefox` → *Cargar complemento temporal* → `extension/manifest.firefox.json`.
+
+## Privacidad
+
+- **No hay backend propio**: las peticiones salen de tu navegador directo hacia las tiendas que vos conectaste.
+- Los tokens y bibliotecas quedan en `chrome.storage.local`; no se envían a ningún servidor nuestro.
+- No hay analítica, ni historial de navegación, ni venta de datos.
+- Política de privacidad: <https://rainbow-sopapillas-6eeded.netlify.app>
+- Permisos: `storage`, `alarms`, `scripting` y un `declarativeNetRequest` acotado para la consulta de
+  Amazon Luna. Los hosts de tiendas son `optional_host_permissions` y se piden con un clic.
+
+## ¿Te ahorró una compra? Apoyalo
+
+GAMER DRAGON es gratis y lo va a seguir siendo: sin cuentas, sin funciones de pago, sin publicidad.
+El botón de apoyo del popup es **opcional** y sirve para una cosa sola: pagar hosting, dominios y
+seguir sumando tiendas e idiomas.
+
+<https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL>
+
+## Desarrollo
+
+Código JavaScript legible, **sin build, sin bundler, sin minificado** (esto agiliza la revisión en AMO).
 
 ```powershell
-npm run login    # abre la URL de Epic, pegás el authorizationCode
-npm run sync     # refresca el token y baja la biblioteca
-npm run inspect  # lista el snapshot
+npm test                                   # node:test, sin dependencias
+powershell -NoProfile -ExecutionPolicy Bypass -File ./package-extension.ps1   # ZIP en releases/
+```
+
+Las pruebas cubren normalización estricta, manifests, empaquetado, permisos y el flujo de sincronización.
+Los ZIP de Chrome y Firefox incluyen `LICENSE` en la raíz y rechazan archivos de sesión o credenciales.
+
+Vistas previas visuales: `mockup.html` (carteles), `popup-shot.html` (popup), `logos.html` (logos).
+
+### Ledger local (CLI, `src/`)
+
+Proyecto original en Node ≥ 22.18 que baja tu biblioteca de Epic a un snapshot JSON:
+
+```powershell
+npm run login     # abre el login de Epic y pedís el authorizationCode
+npm run sync      # refresca el token y baja la biblioteca
 npm run inspect "Hades"
 ```
 
-`npm run typecheck` necesita `npm install` (solo para `tsc --noEmit`; no es obligatorio para ejecutar).
+## Deslinde
 
-## Pruebas y empaquetado
+Proyecto independiente. **No** está afiliado ni respaldado por Valve, Epic Games, GOG, Microsoft, Xbox
+ni Amazon. Los identificadores de cliente públicos en el código corresponden a los que esas empresas
+publican para sus propios clientes de escritorio y se usan solo para consultar sus servicios.
 
-```powershell
-npm test
-powershell -NoProfile -ExecutionPolicy Bypass -File ./package-extension.ps1
-```
+## Contribuir
 
-Las pruebas usan `node:test`, sin dependencias adicionales, y verifican normalización, manifests y empaquetado en copias temporales. Los ZIP de Chrome y Firefox incluyen `LICENSE` en la raíz y conservan el control que rechaza archivos de sesión o credenciales. El empaquetado real escribe en `releases/`; las pruebas no modifican esos archivos.
-
-## Diseño
-
-- `src/epic/auth.ts`: intercambio de código/refresh en `account-public-service-prod03.ol.epicgames.com`. El client ID/secret son los públicos del launcher (tomados de legendary). Si Epic pide aceptar nuevos términos, el error incluye el `continuationUrl`.
-- `src/epic/library.ts`: `library-service.live.use1a.on.epicgames.com/library/api/public/items`, paginado por cursor, con detección de cursor repetido.
-- `src/storage.ts`: escritura atómica (`.tmp` + `rename`). Si falla un sync, el snapshot anterior queda intacto.
-
-## Verdades incómodas
-
-Epic no publica API de biblioteca. Estos son servicios internos: pueden cambiar sin aviso (ya pasó con el host de cuentas y con el GraphQL). Por eso:
-
-- Nunca se muestra "0 juegos" como si fuera éxito: un error aborta y deja el snapshot anterior.
-- Los títulos se clasifican en `base` / `dlc` / `unknown` con reglas simples, no con un milagro.
-- Los tokens se guardan en disco con permisos restrictivos y **nunca se imprimen**.
-
-## Extensión de navegador (Chrome / Brave / Firefox)
-
-Carpeta `extension/`. Código legible, **sin build ni minificado** (esto agiliza la revisión en AMO).
-
-- Chrome/Brave: `chrome://extensions` → modo desarrollador → *Cargar sin empaquetar* → elegir `extension/`.
-- Firefox: `about:debugging#/runtime/this-firefox` → *Cargar complemento temporal* → `extension/manifest.firefox.json`.
-
-Flujo: popup → *Conectar Epic* o *Conectar GOG* → se abre el login → un content script captura el código del redirect → el background lo canjea con la tienda y sincroniza. La pestaña se reemplaza por `done.html` ("Datos cargados, ya podés cerrar esta ventana") para no mostrar el JSON crudo de Epic. No hay backend local ni servidor.
-
-Fuentes conectables:
-- **Epic**: OAuth del launcher + `library-service`.
-- **Steam**: modo simple con la sesión web (`store.steampowered.com/dynamicstore/userdata/` → `rgOwnedApps`, se casa por AppID). Sin API key. El modo avanzado con Web API key queda como opción para resolver nombres en otras tiendas.
-- **GOG**: modo simple con la sesión web (`embed.gog.com/account/getFilteredProducts`), sin OAuth. El botón *Conectar GOG* queda como alternativa con OAuth público del Galaxy client.
-- **Game Pass**: catálogo público (`catalog.gamepass.com` + `displaycatalog.mp.microsoft.com`), requiere activar *Game Pass*. El alcance actual es **sólo PC**: el selector ofrece *PC* y *EA Play*. El catálogo de consola se quitó porque el cartel no distingue plataforma y generaba confusión; EA Play sigue siendo explícito porque no todos los planes lo cubren.
-- **Eneba**: no expone biblioteca; solo avisa si ya lo tenés en otra tienda.
-- **Amazon Luna (Prime Gaming)**: fuente de lectura. Usa tu sesión de Amazon para ver entitlements directos; reclama cero juegos y no canjea claves. `ES TUYO EN AMAZON LUNA` aparece solo si Amazon reporta `isClaimed: true` **y** `isDirectEntitlement: true`. Un juego reclamado para otra tienda queda como diagnóstico (`reclamos externos`), nunca como propiedad. El host de Luna es opcional y se pide al conectar **Amazon Luna**; ese mismo nombre se usa en el estado del popup, en Configuración y en los carteles. En `luna.amazon.com/claims/*` se inyectan carteles sobre los títulos que coinciden con las bibliotecas verificadas, buscando coincidencia canónica en el texto sin depender del HTML interno de Amazon.
-
-Carteles: `ES TUYO EN <TIENDA>` solo con entitlement autenticado y vigente (Xbox usa `validityType: Valid`). `LO TIENES EN GAME PASS` es acceso, no propiedad. Un juego puede mostrar varios carteles simultáneos. Los títulos se comparan por igualdad exacta después de quitar acentos, descriptores de edición en varios idiomas, artículos iniciales, números romanos finales, apóstrofos de poseído y año; en las fichas se prueban tanto el `<h1>` localizado como el slug en inglés (`marvels-spider-man-remastered`). Nunca se infiere propiedad de una secuela o de un título parecido: no se usa matching difuso. No existe el cartel de "disponible".
-
-### Salud por tienda
-
-El popup muestra, junto a cada fuente, `actualizado`, `desactualizado`, `datos alternativos`, `sin conexión`, `reconectá`, `con error` o `sin verificar`. La biblioteca verificada anteriormente se conserva: un fallo aislado de red no borra los datos ni muestra una alarma. La salud pasa a `sin conexión` recién después de dos fallos de red consecutivos; un error de autenticación se marca enseguida para pedir reconexión. Epic con historial de pedidos y biblioteca de respaldo se muestra como `datos alternativos`. Los carteles de propiedad siguen dependiendo solo de entitlements verificados, nunca de este estado.
-
-### Idiomas
-
-La extensión usa mensajes nativos del navegador con `default_locale: "es"` e incluye catálogos para **español, inglés, francés, alemán, portugués brasileño, portugués de Portugal, chino simplificado, chino tradicional, japonés y coreano** (`_locales/{es,en,fr,de,pt_BR,pt_PT,zh_CN,zh_TW,ja,ko}/messages.json`). El popup tiene dos pestañas, **Inicio** y **Configuración**; en la segunda se conectan las sesiones y se elige el idioma con banderas. La preferencia se guarda en `chrome.storage.local` (`uiLocale`) y `lib/messages.js`, generado por `scripts/generate-messages.js`, la aplica también a los content scripts. Los catálogos tienen las mismas 67 claves y los mismos placeholders `$1`, y los carteles siguen distinguiendo propiedad de acceso por suscripción.
-
-### Reportar problema
-
-El popup incluye un botón **Reportar problema**. Genera una vista previa con metadatos fijos (versión, fecha, cantidad de eventos y hasta 20 eventos recientes) y abre un issue de GitHub recién cuando el usuario lo confirma. El registro interno se limita a 40 eventos con códigos fijos, fecha, tienda, resultado y categoría de error; nunca incluye títulos, tokens, códigos OAuth, URLs de retorno, identificadores de cuenta ni mensajes de error originales. No hay envío automático ni analítica.
-
-Publicación: Chrome Web Store tiene fee único de US$5 y cuentas nuevas con 2 slots; AMO es gratis pero revisa el código; Brave usa el store de Chrome. Pedimos `host_permissions` específicas para inyectar los carteles, nunca `<all_urls>`. Las APIs de Epic, Steam, GOG, Microsoft y Game Pass están en `optional_host_permissions`: se solicitan con un clic del usuario al conectar cada tienda o antes de sincronizar, y se pueden revocar desde el navegador. Si falta un permiso, esa tienda se marca `permiso requerido` y se conservan los datos verificados anteriores.
-
-## Donaciones (opcional)
-
-La extensión es y seguirá siendo gratis. Hay un botón discreto en el popup que dice: *"¿Te ahorró una compra? Ayudame a seguir actualizándolo y sumando tiendas"*, con link de PayPal y su QR (`extension/donate-qr.png`). No desbloquea funciones ni muestra propaganda.
-
-```text
-https://www.paypal.com/donate/?hosted_button_id=D5LYDAUNBK7DL
-```
-
-Declarado también en `STORE_LISTING.md` para el listing de Chrome Web Store y AMO.
-
-No afiliado a Epic Games ni a Microsoft.
-
-## Colaboración
-
-Las contribuciones son bienvenidas. Leé `CONTRIBUTING.md` antes de abrir un pull request: incluye carga sin build, pruebas, reglas de traducción y el límite de no agregar reclamos automáticos ni tiendas sin aprobación. `CODE_OF_CONDUCT.md` describe la convivencia, y las plantillas en `.github/` cubren reportes y pull requests.
+Leé [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un pull request: incluye carga sin build, pruebas,
+reglas de traducción y el límite de no agregar reclamos automáticos ni tiendas sin aprobación.
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) describe la convivencia.
