@@ -199,5 +199,17 @@
   },
   "preferencesTitle": {
     "message": "Préférences"
+  },
+  "connectSummary": {
+    "message": "$1 magasins sur $2 connectés"
+  },
+  "connectMissing": {
+    "message": "manquants : $1"
+  },
+  "connect": {
+    "message": "Connecter"
+  },
+  "unverifiedStores": {
+    "message": "Non vérifié : $1"
   }
 }

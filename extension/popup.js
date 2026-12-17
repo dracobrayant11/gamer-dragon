@@ -100,14 +100,36 @@ var HEALTH_LABEL = {
   unknown: ['healthUnknown', 'sin verificar']
 };
 
-function addStatusLine(name, state, label, health) {
+function addSummary(missing) {
+  var stores = ['Epic', 'Steam', 'GOG', 'Xbox', 'Amazon Luna'];
+  var line = document.createElement('div');
+  line.className = 'summary ' + (missing.length ? 'warn' : 'ok');
+  var text = t('connectSummary', '$1 de $2 tiendas conectadas',
+    [stores.length - missing.length, stores.length]);
+  if (missing.length) {
+    text += ' · ' + t('connectMissing', 'faltan: $1', [missing.join(', ')]);
+  }
+  line.textContent = text;
+  statusEl.appendChild(line);
+}
+
+function addStatusLine(name, state, label, health, connectTarget) {
+  // Algunos renglones traen `connected` (tiendas con sesión) y otros `enabled`
+  // (Amazon Luna, que es un interruptor): los dos significan "con datos".
+  var connected = state.connected !== undefined ? !!state.connected : !!state.enabled;
+  var needsAction = !connected || health === 'permission_required' || health === 'auth_required';
   var row = document.createElement('div');
+  row.className = 'status-row';
+  var dot = document.createElement('span');
+  dot.className = 'dot ' + (connected && !needsAction ? 'ok' : 'warn');
+  dot.textContent = '●';
+  row.appendChild(dot);
+  row.appendChild(document.createTextNode(name + ': '));
   var strong = document.createElement('strong');
-  strong.className = state.connected ? 'ok' : 'warn';
-  strong.textContent = state.connected
+  strong.className = connected ? 'ok' : 'warn';
+  strong.textContent = connected
     ? t('games', state.count + ' juegos', [state.count])
     : t(label[0], label[1]);
-  row.appendChild(document.createTextNode(name + ': '));
   row.appendChild(strong);
   if (health && HEALTH_LABEL[health]) {
     var detail = document.createElement('span');
@@ -115,7 +137,37 @@ function addStatusLine(name, state, label, health) {
     detail.textContent = ' · ' + t(HEALTH_LABEL[health][0], HEALTH_LABEL[health][1]);
     row.appendChild(detail);
   }
+  if (needsAction && connectTarget) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mini';
+    button.textContent = t('connect', 'Conectar');
+    button.addEventListener('click', function () { goToConnect(connectTarget); });
+    row.appendChild(button);
+  }
   statusEl.appendChild(row);
+}
+
+// El flujo de conexión vive sólo en Configuración: el botón lleva ahí y
+// destaca el control, en vez de duplicar los manejadores en dos pestañas.
+function selectTab(name) {
+  document.querySelectorAll('.tab').forEach(function (button) {
+    button.classList.toggle('active', button.getAttribute('data-tab') === name);
+  });
+  var main = document.getElementById('panel-main');
+  var settings = document.getElementById('panel-settings');
+  if (main) main.hidden = name !== 'main';
+  if (settings) settings.hidden = name !== 'settings';
+}
+
+function goToConnect(targetId) {
+  selectTab('settings');
+  var target = document.getElementById(targetId);
+  if (!target) return;
+  target.focus();
+  if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
+  target.classList.add('flash');
+  setTimeout(function () { target.classList.remove('flash'); }, 2400);
 }
 
 async function refresh() {
@@ -123,18 +175,24 @@ async function refresh() {
   var settings = state.settings || {};
   statusEl.replaceChildren();
   var health = state.health || {};
-  addStatusLine('Epic', state.epic, ['disconnected', 'no conectado'], health.epic);
-  addStatusLine('Steam', state.steam, ['notConnectedWeb', 'iniciá sesión en la web'], health.steam);
-  addStatusLine('GOG', state.gog, ['notConnectedWeb', 'iniciá sesión en la web'], health.gog);
-  addStatusLine('Xbox', state.xbox, ['disconnected', 'no conectado'], health.xbox);
-  if (state.prime) addStatusLine('Amazon Luna', state.prime, ['disconnected', 'no conectado'], health.prime);
+  addSummary(Array.isArray(state.missing) ? state.missing : []);
+  addStatusLine('Epic', state.epic, ['disconnected', 'no conectado'], health.epic, 'connect');
+  addStatusLine('Steam', state.steam, ['notConnectedWeb', 'iniciá sesión en la web'], health.steam, 'open-steam');
+  addStatusLine('GOG', state.gog, ['notConnectedWeb', 'iniciá sesión en la web'], health.gog, 'gog-connect');
+  addStatusLine('Xbox', state.xbox, ['disconnected', 'no conectado'], health.xbox, 'xbox-connect');
+  if (state.prime) addStatusLine('Amazon Luna', state.prime, ['disconnected', 'no conectado'], health.prime, 'prime-connect');
 
   var gpRow = document.createElement('div');
+  gpRow.className = 'status-row';
+  var gpDot = document.createElement('span');
+  gpDot.className = 'dot ' + (state.gamepass.enabled ? 'ok' : 'muted');
+  gpDot.textContent = '●';
+  gpRow.appendChild(gpDot);
   var gpValue = document.createElement('strong');
   gpValue.textContent = state.gamepass.enabled
     ? t('games', state.gamepass.count + ' juegos', [state.gamepass.count])
     : t('disabled', 'desactivado');
-  if (health.gamepass && HEALTH_LABEL[health.gamepass]) {
+  if (state.gamepass.enabled && health.gamepass && HEALTH_LABEL[health.gamepass]) {
     gpValue.textContent += ' · ' + t(HEALTH_LABEL[health.gamepass][0], HEALTH_LABEL[health.gamepass][1]);
   }
   gpRow.appendChild(document.createTextNode('Game Pass: '));
@@ -373,14 +431,7 @@ if (versionEl && chrome.runtime.getManifest) {
 if (document.querySelectorAll) {
   document.querySelectorAll('.tab').forEach(function (button) {
     button.addEventListener('click', function () {
-      var name = button.getAttribute('data-tab');
-      document.querySelectorAll('.tab').forEach(function (other) {
-        other.classList.toggle('active', other === button);
-      });
-      var main = document.getElementById('panel-main');
-      var settings = document.getElementById('panel-settings');
-      if (main) main.hidden = name !== 'main';
-      if (settings) settings.hidden = name !== 'settings';
+      selectTab(button.getAttribute('data-tab'));
     });
   });
 }

@@ -55,17 +55,53 @@ function healthView(s) {
   return view;
 }
 
+// Datos disponibles por tienda: la única fuente de verdad para "está
+// conectada" en el popup y para la línea "Sin verificar" en las fichas.
+function storeData(s) {
+  var settings = s.settings || {};
+  return {
+    epic: !!s.epicSession,
+    steam: ((s.steamOwnedIds || []).length > 0) || ((s.steamLibrary || []).length > 0),
+    gog: !!s.gogSession || (s.gogLibrary || []).length > 0,
+    xbox: !!(s.xboxAuth && s.xboxAuth.kind === 'token'),
+    luna: !!settings.primeEnabled
+  };
+}
+
+// Tener datos no basta: sin permiso o con la autorización vencida la tienda
+// tampoco puede responder, y el cartel "ES TUYO" no aparecería igual. La misma
+// lista alimenta el resumen del popup y la nota "Sin verificar" en las fichas,
+// para que el silencio nunca se confunda con "no es tuyo".
+function missingStores(s) {
+  var data = storeData(s);
+  var records = s.health || {};
+  var current = Date.now();
+  var names = { epic: 'Epic', steam: 'Steam', gog: 'GOG', xbox: 'Xbox', luna: 'Amazon Luna' };
+  var missing = [];
+  Object.keys(names).forEach(function (key) {
+    var state = Health.level(records[key], current);
+    var blocked = state === 'permission_required' || state === 'auth_required';
+    if (!data[key] || blocked) missing.push(names[key]);
+  });
+  return missing;
+}
+
+// El cache de LOOKUP guarda sólo carteles; la lista de tiendas sin verificar
+// se recalcula en cada consulta para no quedar vieja al conectar una tienda.
+function withMissing(result, s) {
+  return Object.assign({}, result, { missing: missingStores(s) });
+}
+
 async function getState() {
   var s = await storageGet(null);
   var settings = s.settings || { hasGamePass: false, market: 'US', gamepassPlatform: 'pc' };
-  var steamConnected = ((s.steamOwnedIds || []).length > 0) || ((s.steamLibrary || []).length > 0);
-  var gogConnected = !!s.gogSession || ((s.gogLibrary || []).length > 0);
+  var data = storeData(s);
   return {
-    epic: { connected: !!s.epicSession, count: (s.epicLibrary || []).length, syncedAt: s.epicSyncedAt || null },
-    steam: { connected: steamConnected, count: (s.steamOwnedIds || s.steamLibrary || []).length, syncedAt: s.steamSyncedAt || null },
-    gog: { connected: gogConnected, count: (s.gogLibrary || []).length, syncedAt: s.gogSyncedAt || null },
+    epic: { connected: data.epic, count: (s.epicLibrary || []).length, syncedAt: s.epicSyncedAt || null },
+    steam: { connected: data.steam, count: (s.steamOwnedIds || s.steamLibrary || []).length, syncedAt: s.steamSyncedAt || null },
+    gog: { connected: data.gog, count: (s.gogLibrary || []).length, syncedAt: s.gogSyncedAt || null },
     xbox: {
-      connected: !!(s.xboxAuth && s.xboxAuth.kind === 'token'),
+      connected: data.xbox,
       count: (s.xboxLibrary || []).length,
       syncedAt: s.xboxSyncedAt || null
     },
@@ -75,12 +111,13 @@ async function getState() {
       syncedAt: s.gamepassSyncedAt || null
     },
     prime: {
-      enabled: !!settings.primeEnabled,
+      enabled: data.luna,
       count: (s.primeLibrary || []).length,
       syncedAt: s.primeSyncedAt || null,
       externalClaims: s.primeExternalClaims || 0,
       unknown: s.primeUnknown || 0
     },
+    missing: missingStores(s),
     health: healthView(s),
     settings: settings,
     lastSync: s.lastSync || null
@@ -524,7 +561,7 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
         var cacheKey = [message.title || '', message.alternateTitle || '', appId,
           stored.lastSync || '', (stored.steamOwnedIds || []).length].join('\u0000');
         var cached = cachedLookup(cacheKey);
-        if (cached) return cached;
+        if (cached) return withMissing(cached, stored);
         if (appId) {
           // Consulta always-on: detecta cambio de cuenta y evita carteles
           // heredados de otra sesión. El resultado se cachea 60 s.
@@ -564,8 +601,9 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
           debug: debugCandidates(message.title || '', stored, appId)
         };
         rememberLookup(cacheKey, result);
-        return result;
+        return withMissing(result, stored);
       }
+      case 'MISSING': return { missing: missingStores(await storageGet(null)) };
       case 'XBOX_START': {
         var pending = await Xbox.startAuthorization();
         await storageSet({ xboxLibrary: [], xboxSyncedAt: null });

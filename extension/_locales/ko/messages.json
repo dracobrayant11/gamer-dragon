@@ -199,5 +199,17 @@
   },
   "preferencesTitle": {
     "message": "환경 설정"
+  },
+  "connectSummary": {
+    "message": "$2개 중 $1개 스토어 연결됨"
+  },
+  "connectMissing": {
+    "message": "미연결: $1"
+  },
+  "connect": {
+    "message": "연결"
+  },
+  "unverifiedStores": {
+    "message": "미확인: $1"
   }
 }

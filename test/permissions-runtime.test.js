@@ -72,7 +72,9 @@ test('popup exposes a Prime control that requests permission from a click', () =
   const html = fs.readFileSync('extension/popup.html', 'utf8');
   const p = fs.readFileSync('extension/popup.js', 'utf8');
   assert.ok(html.includes('id="prime-connect"'));
-  const handler = p.indexOf("'prime-connect'");
+  // Anclar al registro del listener: refresh() también menciona 'prime-connect'
+  // como destino pasivo del botón "Conectar" y no es el handler de gestures.
+  const handler = p.indexOf("getElementById('prime-connect')");
   assert.ok(handler >= 0);
   const request = p.indexOf("Permissions.request('prime')", handler);
   assert.ok(request > handler && request - handler < 300);

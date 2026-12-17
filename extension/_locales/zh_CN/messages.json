@@ -199,5 +199,17 @@
   },
   "preferencesTitle": {
     "message": "首选项"
+  },
+  "connectSummary": {
+    "message": "已连接 $1/$2 家商店"
+  },
+  "connectMissing": {
+    "message": "缺少：$1"
+  },
+  "connect": {
+    "message": "连接"
+  },
+  "unverifiedStores": {
+    "message": "未验证：$1"
   }
 }

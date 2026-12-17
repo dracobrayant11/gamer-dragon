@@ -199,5 +199,17 @@
   },
   "preferencesTitle": {
     "message": "設定"
+  },
+  "connectSummary": {
+    "message": "$2件中 $1 件のストアを接続済み"
+  },
+  "connectMissing": {
+    "message": "未接続: $1"
+  },
+  "connect": {
+    "message": "接続"
+  },
+  "unverifiedStores": {
+    "message": "未確認: $1"
   }
 }

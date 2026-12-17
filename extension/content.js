@@ -2,6 +2,8 @@
   var ID = 'gamer-dragon-badges';
   var busy = false;
   var lastBadges = null;
+  var lastMissing = null;
+  var lunaMissing = null;
   var Luna = globalThis.GameLedgerLunaBadges;
   var onLuna = /luna\.amazon\.com/.test(location.hostname);
   var positionedBox = null;
@@ -119,17 +121,35 @@
     return el;
   }
 
-  function render(badges) {
+  function missingText(missing) {
+    return (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.t)
+      ? globalThis.GamerDragonI18n.t('unverifiedStores', 'Sin verificar: $1', [missing.join(', ')])
+      : 'Sin verificar: ' + missing.join(', ');
+  }
+
+  function render(badges, missing) {
     lastBadges = badges || null;
+    lastMissing = missing || null;
     var old = document.getElementById(ID);
     if (old) old.remove();
     positionedBox = null;
     positionedButton = null;
-    if (!badges || !badges.length) return;
+    var list = badges || [];
+    var note = missing && missing.length ? missingText(missing) : '';
+    // Sin carteles y sin tiendas pendientes no hay nada que mostrar; pero si
+    // falta una tienda, el silencio se explica en vez de confundirse con
+    // "no es tuyo".
+    if (!list.length && !note) return;
 
     var box = document.createElement('div');
     box.id = ID;
-    for (var i = 0; i < badges.length; i++) box.appendChild(badgeElement(badges[i]));
+    for (var i = 0; i < list.length; i++) box.appendChild(badgeElement(list[i]));
+    if (note) {
+      var line = document.createElement('div');
+      line.className = 'gl-missing';
+      line.textContent = note;
+      box.appendChild(line);
+    }
 
     var ms = microsoftAnchor();
     if (ms) {
@@ -196,7 +216,7 @@
     });
     chrome.runtime.sendMessage({ type: 'LOOKUP', title: title, appId: appId, alternateTitle: slugTitle() }, function (response) {
       busy = false;
-      if (response && response.badges) render(response.badges);
+      if (response) render(response.badges, response.missing);
     });
   }
 
@@ -237,14 +257,32 @@
 
   if (globalThis.GamerDragonI18n && globalThis.GamerDragonI18n.init) {
     globalThis.GamerDragonI18n.init().then(function () {
-      if (onLuna) runLuna();
-      else if (lastBadges) render(lastBadges);
+      if (onLuna) {
+        runLuna();
+        // El chip "Sin verificar" se creó antes de cargar el idioma elegido:
+        // ahora se vuelve a escribir con el diccionario correcto.
+        var lunaNote = document.getElementById('gamer-dragon-missing');
+        if (lunaNote && lunaMissing) lunaNote.textContent = missingText(lunaMissing);
+      } else if (lastBadges || lastMissing) {
+        render(lastBadges, lastMissing);
+      }
     });
   }
 
   if (onLuna) {
     runLuna();
     setInterval(runLuna, 2000);
+    // En la página de reclamos no hay caja de carteles: la deuda de datos se
+    // avisa en un chip fijo para que "sin cartel" nunca parezca "no es tuyo".
+    chrome.runtime.sendMessage({ type: 'MISSING' }, function (response) {
+      if (!response || !response.missing || !response.missing.length) return;
+      lunaMissing = response.missing;
+      if (document.getElementById('gamer-dragon-missing')) return;
+      var chip = document.createElement('div');
+      chip.id = 'gamer-dragon-missing';
+      chip.textContent = missingText(lunaMissing);
+      (document.body || document.documentElement).appendChild(chip);
+    });
   } else {
     run();
     var initTimer = setInterval(function () {

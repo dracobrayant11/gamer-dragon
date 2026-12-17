@@ -69,7 +69,11 @@
     "tabMain": "Start",
     "tabSettings": "Einstellungen",
     "sessionsTitle": "Sitzungen",
-    "preferencesTitle": "Einstellungen"
+    "preferencesTitle": "Einstellungen",
+    "connectSummary": "$1 von $2 Stores verbunden",
+    "connectMissing": "fehlen: $1",
+    "connect": "Verbinden",
+    "unverifiedStores": "Nicht geprüft: $1"
   },
   "en": {
     "extensionName": "Gamer Dragon — Do you already own it?",
@@ -138,7 +142,11 @@
     "tabMain": "Home",
     "tabSettings": "Settings",
     "sessionsTitle": "Sessions",
-    "preferencesTitle": "Preferences"
+    "preferencesTitle": "Preferences",
+    "connectSummary": "$1 of $2 stores connected",
+    "connectMissing": "missing: $1",
+    "connect": "Connect",
+    "unverifiedStores": "Unverified: $1"
   },
   "es": {
     "extensionName": "Gamer Dragon — ¿Ya lo tienes?",
@@ -207,7 +215,11 @@
     "tabMain": "Inicio",
     "tabSettings": "Configuración",
     "sessionsTitle": "Sesiones",
-    "preferencesTitle": "Preferencias"
+    "preferencesTitle": "Preferencias",
+    "connectSummary": "$1 de $2 tiendas conectadas",
+    "connectMissing": "faltan: $1",
+    "connect": "Conectar",
+    "unverifiedStores": "Sin verificar: $1"
   },
   "fr": {
     "extensionName": "Gamer Dragon — L'avez-vous déjà ?",
@@ -276,7 +288,11 @@
     "tabMain": "Accueil",
     "tabSettings": "Paramètres",
     "sessionsTitle": "Sessions",
-    "preferencesTitle": "Préférences"
+    "preferencesTitle": "Préférences",
+    "connectSummary": "$1 magasins sur $2 connectés",
+    "connectMissing": "manquants : $1",
+    "connect": "Connecter",
+    "unverifiedStores": "Non vérifié : $1"
   },
   "ja": {
     "extensionName": "Gamer Dragon — 持ってますか？",
@@ -345,7 +361,11 @@
     "tabMain": "ホーム",
     "tabSettings": "設定",
     "sessionsTitle": "アカウント接続",
-    "preferencesTitle": "設定"
+    "preferencesTitle": "設定",
+    "connectSummary": "$2件中 $1 件のストアを接続済み",
+    "connectMissing": "未接続: $1",
+    "connect": "接続",
+    "unverifiedStores": "未確認: $1"
   },
   "ko": {
     "extensionName": "Gamer Dragon — 이미 가지고 있나요?",
@@ -414,7 +434,11 @@
     "tabMain": "홈",
     "tabSettings": "설정",
     "sessionsTitle": "계정 연결",
-    "preferencesTitle": "환경 설정"
+    "preferencesTitle": "환경 설정",
+    "connectSummary": "$2개 중 $1개 스토어 연결됨",
+    "connectMissing": "미연결: $1",
+    "connect": "연결",
+    "unverifiedStores": "미확인: $1"
   },
   "pt_BR": {
     "extensionName": "Gamer Dragon — Já tem?",
@@ -483,7 +507,11 @@
     "tabMain": "Início",
     "tabSettings": "Configurações",
     "sessionsTitle": "Sessões",
-    "preferencesTitle": "Preferências"
+    "preferencesTitle": "Preferências",
+    "connectSummary": "$1 de $2 lojas conectadas",
+    "connectMissing": "faltam: $1",
+    "connect": "Conectar",
+    "unverifiedStores": "Não verificado: $1"
   },
   "pt_PT": {
     "extensionName": "Gamer Dragon — Já o tens?",
@@ -552,7 +580,11 @@
     "tabMain": "Início",
     "tabSettings": "Configurações",
     "sessionsTitle": "Sessões",
-    "preferencesTitle": "Preferências"
+    "preferencesTitle": "Preferências",
+    "connectSummary": "$1 de $2 lojas ligadas",
+    "connectMissing": "faltam: $1",
+    "connect": "Ligar",
+    "unverifiedStores": "Não verificado: $1"
   },
   "zh_CN": {
     "extensionName": "Gamer Dragon — 你已经有了吗？",
@@ -621,7 +653,11 @@
     "tabMain": "首页",
     "tabSettings": "设置",
     "sessionsTitle": "账户连接",
-    "preferencesTitle": "首选项"
+    "preferencesTitle": "首选项",
+    "connectSummary": "已连接 $1/$2 家商店",
+    "connectMissing": "缺少：$1",
+    "connect": "连接",
+    "unverifiedStores": "未验证：$1"
   },
   "zh_TW": {
     "extensionName": "Gamer Dragon — 你已經擁有了嗎？",
@@ -690,7 +726,11 @@
     "tabMain": "首頁",
     "tabSettings": "設定",
     "sessionsTitle": "帳戶連線",
-    "preferencesTitle": "偏好設定"
+    "preferencesTitle": "偏好設定",
+    "connectSummary": "已連線 $1/$2 家商店",
+    "connectMissing": "缺少：$1",
+    "connect": "連線",
+    "unverifiedStores": "未驗證：$1"
   }
   };
 })(globalThis);
