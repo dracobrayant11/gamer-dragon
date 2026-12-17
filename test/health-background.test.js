@@ -118,6 +118,8 @@ test('partial sync advances lastSync and records auth failure without discarding
   const adapters = {
     epic: {
       refresh: async () => ({ refreshToken: 'rotated' }),
+      // Sin biblioteca (p. ej. API caída): el historial es el respaldo.
+      fetchLibrary: () => { throw new Error('Epic biblioteca no disponible'); },
       fetchOrderHistoryTitles: async () => [{ title: 'Hades', acquisitionDate: '2026-01-01' }]
     },
     steam: { fetchSessionLibrary: async () => [] },
@@ -149,7 +151,7 @@ test('manifest wiring loads the health helper in both browsers', () => {
   assert.ok(fs.readFileSync('extension/background.js', 'utf8').includes("'lib/health.js'"));
 });
 
-test('Epic library fallback refreshes health after an order-history success', async () => {
+test('Epic library is the source of truth and order history only complements it', async () => {
   const Health = loadHealth();
   let ordersFail = false;
   const adapters = {
@@ -173,7 +175,10 @@ test('Epic library fallback refreshes health after an order-history success', as
 
   await send({ type: 'SYNC' });
   const first = { ...store.health.epic };
-  assert.equal(first.lastCategory, 'fallback');
+  // Biblioteca y historial dicen lo mismo: un solo título, sin duplicados.
+  // Sin categoría = éxito limpio (null), no degradación.
+  assert.equal(first.lastCategory, null);
+  assert.equal(store.epicLibrary.length, 1);
 
   await new Promise((resolve) => setTimeout(resolve, 5));
   ordersFail = true;
@@ -181,6 +186,62 @@ test('Epic library fallback refreshes health after an order-history success', as
   assert.equal(second.counts.epic, 1);
   assert.ok(store.health.epic.lastAttemptAt > first.lastAttemptAt);
   assert.ok(store.health.epic.lastSuccessAt > first.lastSuccessAt);
+});
+
+test('claimed Epic games count even when the purchase history is empty', async () => {
+  const Health = loadHealth();
+  const adapters = {
+    epic: {
+      refresh: async () => ({ refreshToken: 'rotated' }),
+      // El caso real: juegos gratis/claims, cero compras en la cuenta.
+      fetchOrderHistoryTitles: async () => [],
+      fetchLibrary: async () => [{ title: 'BioShock', kind: 'base' }],
+      resolveTitles: async () => {}
+    },
+    steam: { fetchSessionLibrary: async () => [] },
+    gog: { fetchSessionLibrary: async () => [] },
+    gamepass: { fetchTitles: async () => [] },
+    xbox: {}
+  };
+  const { store, send } = loadBackground(
+    { epicSession: { refreshToken: 'original' } }, adapters, Health
+  );
+
+  const response = await send({ type: 'SYNC' });
+  assert.equal(response.ok, true);
+  assert.equal(store.epicLibrary.length, 1);
+  assert.equal(store.epicLibrary[0].title, 'BioShock');
+  // La biblioteca respondió: no hay degradación por historial vacío.
+  assert.equal(store.health.epic.state, 'fresh');
+  assert.equal(Health.level(store.health.epic, Date.now()), 'fresh');
+});
+
+test('order history complements the library with titles the catalog cannot resolve', async () => {
+  const Health = loadHealth();
+  const adapters = {
+    epic: {
+      refresh: async () => ({ refreshToken: 'rotated' }),
+      // El historial aporta nombres legibles que la biblioteca no pudo resolver.
+      fetchOrderHistoryTitles: async () => [{ title: 'BioShock Infinite' }],
+      // GUIDs crudos: resolveTitles no los convierte (catálogo caído).
+      fetchLibrary: async () => [{ title: '9d24e7a9c1b84f0e9f1c2d3e4f5a6b7c' }],
+      resolveTitles: async () => {}
+    },
+    steam: { fetchSessionLibrary: async () => [] },
+    gog: { fetchSessionLibrary: async () => [] },
+    gamepass: { fetchTitles: async () => [] },
+    xbox: {}
+  };
+  const { store, send } = loadBackground(
+    { epicSession: { refreshToken: 'original' } }, adapters, Health
+  );
+
+  const response = await send({ type: 'SYNC' });
+  assert.equal(response.ok, true);
+  const titles = store.epicLibrary.map((entry) => entry.title);
+  assert.equal(titles.includes('BioShock Infinite'), true);
+  assert.equal(titles.includes('9d24e7a9c1b84f0e9f1c2d3e4f5a6b7c'), true);
+  assert.equal(store.epicLibrary.length, 2);
 });
 
 test('report is previewed from scrubbed activity and opens a bounded GitHub issue', async () => {

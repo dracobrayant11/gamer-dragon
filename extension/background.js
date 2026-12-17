@@ -189,25 +189,56 @@ async function doSync() {
       changes.epicSession = epicSession;
       // Persistir antes de seguir: si el worker muere, el token rotado no se pierde.
       await storageSet({ epicSession: epicSession });
-      var epicOutcome = { ok: true, category: 'fallback' };
-      // Primero el historial de pedidos: da títulos legibles (fuente del Library Exporter).
+
+      // La biblioteca real es la fuente de verdad: incluye claims, regalos y
+      // promociones — lo pagado es sólo un subconjunto. El historial de pedidos
+      // entra sólo como complemento de nombres legibles (p. ej. paquetes) y
+      // como red si la biblioteca no responde.
+      var epicEntries = null;
       try {
-        var orderTitles = await Epic.fetchOrderHistoryTitles(null, epicSession);
-        // Un historial vacío no significa biblioteca vacía (juegos gratis,
-        // regalos, cuentas nuevas). En ese caso se usa la biblioteca real.
-        if (!orderTitles.length) throw new Error('Epic historial sin títulos');
-        changes.epicLibrary = orderTitles;
-        counts.epic = orderTitles.length;
+        epicEntries = await Epic.fetchLibrary(epicSession);
+      } catch (libraryError) {
+        warnings.push('Epic biblioteca: ' + messageOf(libraryError));
+      }
+      var orderTitles = [];
+      try {
+        orderTitles = await Epic.fetchOrderHistoryTitles(null, epicSession);
       } catch (orderError) {
         warnings.push('Epic historial: ' + messageOf(orderError));
-        var epicEntries = await Epic.fetchLibrary(epicSession);
+      }
+      if (!epicEntries && !orderTitles.length) {
+        throw new Error('Epic: sin biblioteca ni historial de pedidos');
+      }
+
+      var epicOutcome = { ok: true };
+      if (epicEntries) {
         changes.epicLibrary = epicEntries;
-        counts.epic = epicEntries.length;
         await storageSet(changes);
         changes = {};
+        // Resuelve los GUID de la biblioteca contra el catálogo; se guarda por
+        // lote porque el service worker MV3 muere a los ~30 s.
         await Epic.resolveTitles(epicEntries, epicSession, async function () {
           await storageSet({ epicLibrary: epicEntries });
         });
+        // Suma los títulos del historial que la biblioteca no cubrió, sin
+        // duplicar: la igualdad de títulos es canónica.
+        var seenTitles = Object.create(null);
+        epicEntries.forEach(function (entry) {
+          seenTitles[Norm.canonical(entry.title)] = true;
+        });
+        orderTitles.forEach(function (entry) {
+          var key = Norm.canonical(entry.title);
+          if (!key || seenTitles[key]) return;
+          seenTitles[key] = true;
+          epicEntries.push(entry);
+        });
+        counts.epic = epicEntries.length;
+        await storageSet({ epicLibrary: epicEntries });
+      } else {
+        // Sin biblioteca, el historial es todo lo que hay (datos alternativos).
+        epicOutcome = { ok: true, category: 'fallback' };
+        changes.epicLibrary = orderTitles;
+        counts.epic = orderTitles.length;
       }
       changes.epicSyncedAt = now();
       mark('epic', epicOutcome);
