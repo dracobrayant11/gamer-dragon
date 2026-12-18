@@ -1,5 +1,13 @@
 # Notas de versión
 
+## 0.2.9
+
+- **Visibilidad de tiendas conectadas**: el popup muestra un resumen *N de 5 tiendas conectadas · faltan: …* con un punto de semáforo por tienda (Epic, Steam, GOG, Xbox y Amazon Luna) y un botón **Conectar** que salta a Configuración y resalta el control correspondiente. Se contabilizan sólo tiendas con datos reales y sin permiso/autorización vencida; Game Pass queda fuera porque es un interruptor, no una sesión.
+- **Línea «Sin verificar» en las fichas**: debajo de los carteles aparece *Sin verificar: Epic, …* siempre que falte alguna tienda, incluso sin carteles — el silencio ya no se confunde con «no es tuyo». En `luna.amazon.com/claims` se muestra como chip fijo en la esquina.
+- **Epic usa la biblioteca real como fuente de verdad**: el sync descarga la biblioteca completa (claims, regalos y promociones incluidos) y usa el historial de pedidos sólo como complemento de nombres legibles y como respaldo si la biblioteca no responde. Antes sólo se leían las compras pagadas, así que quien nunca compró en Epic tenía la biblioteca vacía aunque el sync terminara con ✓.
+- Corregido: Amazon Luna aparecía siempre como «no conectado» aunque Prime estuviera activo (el popup miraba un campo inexistente).
+- La lista de tiendas sin verificar se recalcula en cada consulta: al conectar una tienda desaparece al instante, sin esperar a que expire el caché de 60 s.
+
 ## 0.2.8
 
 - Selector de idioma dentro del popup, con bandera por idioma. La preferencia se guarda y afecta al popup, a los carteles de las tiendas y a las páginas de canje; si se elige «Según el navegador», vuelve al comportamiento anterior.

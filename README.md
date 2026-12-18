@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/gamer-dragon-%E2%80%94-%C2%BFya-lo-tie/ipnlmgjkoebfjgmghcpljcmndjlnooho">Chrome / Brave</a> ·
   <a href="https://addons.mozilla.org/firefox/addon/gamerdragon-ya-lo-tienes/">Firefox</a> ·
-  Versión <b>0.2.8</b> · Gratis, sin publicidad ni compras
+  Versión <b>0.2.9</b> · Gratis, sin publicidad ni compras
 </p>
 
 ---
@@ -103,19 +103,21 @@ Diez idiomas, con bandera en el selector del popup: **español, inglés, francé
 (Brasil), portugués (Portugal), chino simplificado, chino tradicional, japonés y coreano**.
 Por defecto sigue al idioma del navegador y la preferencia se guarda en tu equipo.
 
-## Qué hay de nuevo en 0.2.8
+## Qué hay de nuevo en 0.2.9
 
+- **Tiendas sin verificar a la vista**: el popup muestra un resumen *N de 5 tiendas conectadas ·
+  faltan: …* con puntos de semáforo por tienda y botón **Conectar** que lleva directo a
+  Configuración. En las fichas, una línea discreta *Sin verificar: Epic, …* explica por qué un
+  cartel puede faltar — el silencio ya no se confunde con «no es tuyo».
+- **Epic sincroniza tu biblioteca real**: se leen los juegos que poseés (claims, regalos y
+  promociones incluidos), no sólo las compras pagadas del historial. Los juegos gratis reclamados
+  en Epic ahora aparecen en tus carteles.
+- Corregido: Amazon Luna siempre aparecía como «no conectado» aunque tuvieras Prime activo.
 - **Sincronización automática real**: al abrir una ficha o al iniciar el navegador, si los datos
   tienen más de 15 minutos se actualizan solos (con throttling para no repetir llamadas fallidas).
-- **Sincronizar todo actualiza el listado**: hidrata los títulos de los juegos recién comprados en
-  Steam; lo ya verificado nunca se pierde.
-- **Buscador con una sola llamada**: si el título no está en el caché local, una búsqueda de Steam lo
-  resuelve contra tus IDs sincronizados, sin esperar a hidratar toda la biblioteca.
-- **Selector de idioma con banderas** y popup dividido en **Inicio** / **Configuración**.
-- **Carteles en las páginas de canje de Amazon Luna** y nombre unificado *Amazon Luna* en todo.
-- **Game Pass limitado a PC y EA Play** (se quitó el catálogo de consola: el cartel no distingue plataforma).
-- Normalización multilingüe de títulos y verificación de Steam en tiendas de terceras usando tus
-  AppIDs ya sincronizados.
+- **Buscador con una sola llamada**, **selector de idioma con banderas** y popup dividido en
+  **Inicio** / **Configuración**.
+- **Carteles en las páginas de canje de Amazon Luna** y **Game Pass limitado a PC y EA Play**.
 
 Historial completo: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 

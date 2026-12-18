@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/gamer-dragon-%E2%80%94-%C2%BFya-lo-tie/ipnlmgjkoebfjgmghcpljcmndjlnooho">Chrome / Brave</a> ·
   <a href="https://addons.mozilla.org/firefox/addon/gamerdragon-ya-lo-tienes/">Firefox</a> ·
-  Version <b>0.2.8</b> · Free, no ads, no in-app purchases
+  Version <b>0.2.9</b> · Free, no ads, no in-app purchases
 </p>
 
 ---
@@ -103,18 +103,20 @@ Ten languages, each with a flag in the popup picker: **Spanish, English, French,
 (Brazil), Portuguese (Portugal), Simplified Chinese, Traditional Chinese, Japanese and Korean**.
 It follows the browser language by default and the choice is stored on your device.
 
-## What's new in 0.2.8
+## What's new in 0.2.9
 
+- **Unconnected stores are visible now**: the popup shows a *N of 5 stores connected · missing: …*
+  summary with a traffic-light dot per store and a **Connect** button that jumps straight to
+  Settings. On store pages, a quiet *Unverified: Epic, …* line explains why a badge may be
+  missing — silence is never mistaken for "you don't own it".
+- **Epic syncs your real library**: it reads the games you actually own (claims, gifts and
+  promotions included), not just the paid purchases in your order history. Free games you claimed
+  on Epic now show up in your badges.
+- Fixed: Amazon Luna always appeared as "not connected" even with Prime enabled.
 - **Real automatic sync**: opening a store page or starting the browser refreshes data when it is
   older than 15 minutes (throttled so failed calls aren't repeated).
-- **Sync now updates the game list**: newly purchased Steam titles are hydrated; previously verified
-  data is never discarded.
-- **One-call search**: if a title isn't in the local cache, a single Steam search resolves it against
-  your synced IDs instead of waiting for the whole library to be hydrated.
-- **Flag language picker** and a popup split into **Home** / **Settings**.
-- **Badges on Amazon Luna claim pages** and a unified *Amazon Luna* name everywhere.
-- **Game Pass scoped to PC and EA Play** (the console catalog was removed: the badge can't tell platforms apart).
-- Multilingual title normalization and third-party Steam checks that reuse your already-synced AppIDs.
+- **One-call search**, a **flag language picker** and a popup split into **Home** / **Settings**.
+- **Badges on Amazon Luna claim pages** and **Game Pass scoped to PC and EA Play**.
 
 Full history: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
